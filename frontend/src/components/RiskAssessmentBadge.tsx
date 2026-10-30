@@ -191,6 +191,22 @@ export const RiskAssessmentBadge: React.FC<RiskAssessmentBadgeProps> = ({ assess
           margin: 0;
           line-height: 1.45;
         }
+
+        @media (max-width: 640px) {
+          .risk-header {
+            flex-wrap: wrap;
+            gap: var(--space-2);
+          }
+
+          .risk-headline {
+            font-size: 1.125rem;
+          }
+
+          .risk-chip-pill {
+            font-size: 0.8125rem;
+            padding: 4px 10px;
+          }
+        }
       `}</style>
     </div>
   );

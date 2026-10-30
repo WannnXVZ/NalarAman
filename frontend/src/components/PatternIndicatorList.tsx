@@ -72,6 +72,8 @@ export const PatternIndicatorList: React.FC<PatternIndicatorListProps> = ({ indi
           display: flex;
           align-items: center;
           justify-content: space-between;
+          flex-wrap: wrap;
+          gap: var(--space-2);
           margin-bottom: var(--space-2);
         }
 
@@ -130,29 +132,24 @@ export const PatternIndicatorList: React.FC<PatternIndicatorListProps> = ({ indi
 
         /* Responsive & Flexible Multi-Column Distribution */
         @media (min-width: 640px) {
-          /* Jika hanya 1 item: Full 1 kolom (100%) */
           .indicators-grid.count-1 {
             grid-template-columns: 1fr;
           }
 
-          /* Jika 2 item: Dibagi 2 rata (50% : 50%) memenuhi kolom tanpa ruang kosong */
-          .indicators-grid.count-2 {
-            grid-template-columns: repeat(2, 1fr);
-          }
-
-          /* Jika 3 item: Dibagi 3 rata (33.3% : 33.3% : 33.3%) memenuhi kolom */
-          .indicators-grid.count-3 {
-            grid-template-columns: repeat(3, 1fr);
-          }
-
-          /* Jika 4 item: Dibagi 2 kolom x 2 baris seimbang */
+          .indicators-grid.count-2,
+          .indicators-grid.count-3,
           .indicators-grid.count-4 {
             grid-template-columns: repeat(2, 1fr);
           }
 
-          /* Fallback jika ada lebih dari 4 item: auto-fit membagi rata */
           .indicators-grid:not(.count-1):not(.count-2):not(.count-3):not(.count-4) {
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          }
+        }
+
+        @media (min-width: 900px) {
+          .indicators-grid.count-3 {
+            grid-template-columns: repeat(3, 1fr);
           }
         }
 
@@ -176,19 +173,17 @@ export const PatternIndicatorList: React.FC<PatternIndicatorListProps> = ({ indi
 
         .item-header {
           display: flex;
+          flex-direction: column;
           align-items: flex-start;
-          justify-content: space-between;
-          gap: var(--space-2);
+          gap: 6px;
           margin-bottom: var(--space-2);
-          flex-wrap: wrap;
         }
 
         .item-title-group {
           display: flex;
           align-items: flex-start;
           gap: var(--space-2);
-          flex: 1;
-          min-width: 170px;
+          width: 100%;
         }
 
         .item-icon {
@@ -212,8 +207,11 @@ export const PatternIndicatorList: React.FC<PatternIndicatorListProps> = ({ indi
           padding: 2px 8px;
           border-radius: var(--radius-sm);
           font-family: var(--font-mono);
+          display: inline-block;
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
           white-space: nowrap;
-          align-self: flex-start;
         }
 
         .item-description {

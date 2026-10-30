@@ -16,7 +16,7 @@ export const LimitationNotice: React.FC<LimitationNoticeProps> = ({ warnings = [
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
         </div>
-        <h4 className="notice-title">Batasan Sistem & Catatan Integritas Ilmiah (PRD Bab 34)</h4>
+        <h4 className="notice-title">Batasan Sistem & Catatan Integritas Ilmiah</h4>
         {isMock && (
           <span className="demo-tag">
             [DATA ILUSTRASI / MODE PENGUJIAN UI]
@@ -37,7 +37,7 @@ export const LimitationNotice: React.FC<LimitationNoticeProps> = ({ warnings = [
           </li>
           {warnings.map((warn, index) => (
             <li key={index} className="custom-warning-item">
-              <em>{warn}</em>
+              <em>{warn.replace(/\s*\(?PRD[^)]*\)?/gi, '')}</em>
             </li>
           ))}
         </ul>
@@ -105,6 +105,17 @@ export const LimitationNotice: React.FC<LimitationNoticeProps> = ({ warnings = [
 
         .custom-warning-item {
           color: #B45309;
+        }
+
+        @media (max-width: 640px) {
+          .limitation-notice-card {
+            padding: var(--space-3) var(--space-4);
+            margin-bottom: var(--space-6);
+          }
+
+          .notice-list {
+            padding-left: 18px;
+          }
         }
       `}</style>
     </div>

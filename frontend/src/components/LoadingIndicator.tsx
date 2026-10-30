@@ -106,6 +106,26 @@ export const LoadingIndicator: React.FC = () => {
           border-color: var(--primary-purple);
           animation: pulseGlow 1.2s infinite;
         }
+
+        @media (max-width: 640px) {
+          .loading-state-card {
+            padding: var(--space-5) var(--space-4);
+            margin-bottom: var(--space-6);
+          }
+
+          .loading-title {
+            font-size: 1.125rem;
+          }
+
+          .loading-steps-pills {
+            flex-direction: column;
+            width: 100%;
+          }
+
+          .step-pill {
+            text-align: center;
+          }
+        }
       `}</style>
     </div>
   );

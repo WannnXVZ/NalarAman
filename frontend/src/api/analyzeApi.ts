@@ -63,7 +63,7 @@ export async function analyzeText(text: string): Promise<AnalyzeResponse> {
 
 /**
  * Mock data untuk pengujian antarmuka (UI Testing & Demo State)
- * Sesuai PRD Bab 30: Seluruh mock data wajib diberi penanda visual eksplisit 'is_mock: true'
+ * Seluruh mock data wajib diberi penanda visual eksplisit 'is_mock: true'
  */
 export const SAMPLE_PRESETS = [
   {
@@ -234,7 +234,7 @@ export function getMockResponseForScenario(scenario: 'scam' | 'promo' | 'normal'
 }
 
 /**
- * Mengunggah file screenshot chat dan mengekstrak teks via Tesseract OCR (PRD Bab 17.3 & 24)
+ * Mengunggah file screenshot chat dan mengekstrak teks via RapidOCR
  */
 export async function uploadAndExtractImage(file: File): Promise<import('../types/analysis').OcrResponse> {
   const formData = new FormData();

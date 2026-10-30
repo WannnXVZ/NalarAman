@@ -188,7 +188,7 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
         <span>
-          <strong>Privasi Terjamin (PRD Bab 26):</strong> Gambar Anda hanya diproses di memori RAM sementara untuk ekstraksi teks OCR dan segera dihapus setelah selesai. Gambar tidak disimpan permanen di server.
+          <strong>Privasi Terjamin:</strong> Gambar Anda hanya diproses di memori RAM sementara untuk ekstraksi teks OCR dan segera dihapus setelah selesai. Gambar tidak disimpan permanen di server.
         </span>
       </div>
 
@@ -204,6 +204,7 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
         .upload-title-row {
           display: flex;
           align-items: center;
+          flex-wrap: wrap;
           gap: var(--space-2);
           margin-bottom: var(--space-1);
         }
@@ -357,6 +358,9 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
         }
 
         @media (max-width: 640px) {
+          .dropzone {
+            padding: var(--space-5) var(--space-3);
+          }
           .preview-card {
             flex-direction: column;
             align-items: flex-start;

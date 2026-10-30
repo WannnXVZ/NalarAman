@@ -116,6 +116,22 @@ export const AnalyzeButton: React.FC<AnalyzeButtonProps> = ({
           color: var(--dark-purple);
           box-shadow: 0 1px 0 rgba(0,0,0,0.1);
         }
+
+        @media (max-width: 640px) {
+          .analyze-button-container {
+            margin-bottom: var(--space-6);
+          }
+
+          .btn-analyze-primary {
+            max-width: 100%;
+            padding: 13px 20px;
+            font-size: 1rem;
+          }
+
+          .shortcut-hint {
+            display: none;
+          }
+        }
       `}</style>
     </div>
   );

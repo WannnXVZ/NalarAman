@@ -340,6 +340,45 @@ export const LimeExplanationPanel: React.FC<LimeExplanationPanelProps> = ({ expl
           color: #B45309;
           margin: 0;
         }
+
+        @media (max-width: 640px) {
+          .lime-panel-header {
+            flex-wrap: wrap;
+            gap: var(--space-2);
+          }
+
+          .lime-title {
+            font-size: 1.125rem;
+          }
+
+          .lime-legend-bar {
+            flex-direction: column;
+            gap: var(--space-2);
+            padding: var(--space-3);
+          }
+
+          .contribution-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            background: #FAF8FE;
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-neutral);
+          }
+
+          .token-label-col {
+            width: 100%;
+          }
+
+          .token-code {
+            max-width: 180px;
+          }
+
+          .bar-track-col {
+            height: 22px;
+          }
+        }
       `}</style>
     </div>
   );

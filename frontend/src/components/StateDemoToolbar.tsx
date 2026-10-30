@@ -22,7 +22,7 @@ export const StateDemoToolbar: React.FC<StateDemoToolbarProps> = ({
     <div className="demo-toolbar-container glass-card">
       <div className="toolbar-header">
         <div className="toolbar-title-wrap">
-          <span className="toolbar-tag">PRD Bab 12.3 & Bab 30</span>
+          <span className="toolbar-tag">Evaluasi Antarmuka</span>
           <h4 className="toolbar-title">Uji Simulasi State Antarmuka (UI Interactive Evaluator)</h4>
         </div>
         <div className="toolbar-header-right">
@@ -47,7 +47,7 @@ export const StateDemoToolbar: React.FC<StateDemoToolbarProps> = ({
       {!isCollapsed && (
         <>
           <p className="toolbar-desc">
-            Uji seluruh respons visual komponen sesuai siklus state PRD NalarAman:
+            Uji seluruh respons visual komponen sesuai skenario alur NalarAman:
           </p>
 
           <div className="state-buttons-row">
@@ -221,12 +221,17 @@ export const StateDemoToolbar: React.FC<StateDemoToolbarProps> = ({
         .state-btn {
           font-size: 0.75rem;
           font-weight: 600;
-          padding: 5px 10px;
+          padding: 6px 10px;
+          min-height: 34px;
           border-radius: var(--radius-sm);
           background: var(--lavender-bg);
           color: var(--dark-purple);
           border: 1px solid var(--border-lavender);
           transition: all var(--transition-fast);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
         }
 
         .state-btn:hover {
@@ -239,6 +244,29 @@ export const StateDemoToolbar: React.FC<StateDemoToolbarProps> = ({
           color: var(--white);
           border-color: var(--primary-purple);
           box-shadow: 0 2px 6px rgba(109, 40, 217, 0.25);
+        }
+
+        @media (max-width: 640px) {
+          .demo-toolbar-container {
+            padding: var(--space-3);
+            margin-bottom: var(--space-4);
+          }
+
+          .toolbar-title {
+            font-size: 0.875rem;
+          }
+
+          .toolbar-header-right {
+            width: 100%;
+            justify-content: space-between;
+            margin-top: 4px;
+          }
+
+          .state-buttons-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 6px;
+          }
         }
       `}</style>
     </div>

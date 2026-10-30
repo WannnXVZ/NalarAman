@@ -140,6 +140,25 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ error, onRetry, onUseD
         .btn-error-demo:hover {
           background: #FEE2E2;
         }
+
+        @media (max-width: 640px) {
+          .error-banner-card {
+            flex-direction: column;
+            padding: var(--space-4);
+            gap: var(--space-3);
+          }
+
+          .error-actions {
+            flex-direction: column;
+            width: 100%;
+          }
+
+          .btn-error-retry,
+          .btn-error-demo {
+            width: 100%;
+            justify-content: center;
+          }
+        }
       `}</style>
     </div>
   );

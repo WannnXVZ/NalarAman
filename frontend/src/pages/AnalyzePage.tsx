@@ -31,7 +31,7 @@ import {
 } from '../api/analyzeApi';
 
 export const AnalyzePage: React.FC = () => {
-  // Input Mode: 'text' | 'screenshot' (PRD Bab 12.2 & 24)
+  // Input Mode: 'text' | 'screenshot'
   const [inputMode, setInputMode] = useState<'text' | 'screenshot'>('text');
 
   // Text Input State
@@ -151,7 +151,7 @@ export const AnalyzePage: React.FC = () => {
     executeAnalysis(inputText);
   };
 
-  // Reset analysis results, input text, and OCR data when switching mode tabs (PRD Bab 12.2)
+  // Reset analysis results, input text, and OCR data when switching mode tabs
   const handleSwitchTab = (newMode: 'text' | 'screenshot') => {
     if (newMode !== inputMode) {
       setInputMode(newMode);
@@ -249,7 +249,7 @@ export const AnalyzePage: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [inputMode, inputText]);
 
-  // State Switcher for Demo & Evaluation (PRD Chapter 12.3)
+  // State Switcher for Demo & Evaluation
   const handleSelectDemoState = (
     state: UIState,
     scenario?: 'scam' | 'promo' | 'normal' | 'lime_fail'
@@ -331,7 +331,7 @@ export const AnalyzePage: React.FC = () => {
       />
 
       <main className="container main-content-wrap">
-        {/* Interactive Evaluation Toolbar (PRD Verification) */}
+        {/* Interactive Evaluation Toolbar */}
         <StateDemoToolbar
           currentState={uiState}
           activeScenario={activeScenario}
@@ -339,7 +339,7 @@ export const AnalyzePage: React.FC = () => {
           isBackendConnected={backendOnline}
         />
 
-        {/* Input Mode Selector Tabs (PRD Bab 12.2) */}
+        {/* Input Mode Selector Tabs */}
         <div className="mode-tabs-container">
           <button
             type="button"
@@ -537,6 +537,33 @@ export const AnalyzePage: React.FC = () => {
         @media (min-width: 768px) {
           .results-grid-top {
             grid-template-columns: 1fr 1fr;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .main-content-wrap {
+            margin-top: -18px;
+          }
+
+          .mode-tabs-container {
+            padding: 4px;
+            margin-bottom: var(--space-4);
+          }
+
+          .mode-tab-btn {
+            padding: 10px 12px;
+            font-size: 0.8125rem;
+          }
+        }
+
+        @media (max-width: 440px) {
+          .mode-tabs-container {
+            flex-direction: column;
+            gap: 4px;
+          }
+
+          .mode-tab-btn {
+            padding: 10px 14px;
           }
         }
       `}</style>

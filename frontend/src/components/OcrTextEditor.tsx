@@ -63,7 +63,9 @@ export const OcrTextEditor: React.FC<OcrTextEditorProps> = ({
           </svg>
           <div className="warning-text-list">
             {warnings.map((w, idx) => (
-              <span key={idx} className="warning-item">{w}</span>
+              <span key={idx} className="warning-item">
+                {w.replace(/\s*\(?PRD[^)]*\)?/gi, '')}
+              </span>
             ))}
           </div>
         </div>
@@ -222,6 +224,8 @@ export const OcrTextEditor: React.FC<OcrTextEditorProps> = ({
           display: flex;
           justify-content: space-between;
           align-items: center;
+          flex-wrap: wrap;
+          gap: 6px;
           margin-bottom: var(--space-2);
         }
 
@@ -345,6 +349,10 @@ export const OcrTextEditor: React.FC<OcrTextEditorProps> = ({
           .ocr-title-row {
             flex-direction: column;
             align-items: flex-start;
+          }
+          .ocr-textarea {
+            font-size: 1rem;
+            padding: var(--space-3);
           }
           .ocr-actions {
             flex-direction: column;

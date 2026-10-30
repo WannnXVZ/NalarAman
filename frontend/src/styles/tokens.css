@@ -1,5 +1,5 @@
 :root {
-  /* Brand Palettes (PRD Bab 13) */
+  /* Brand Palettes */
   --primary: #6D28D9;
   --primary-hover: #5B21B6;
   --primary-purple: #6D28D9;
@@ -26,7 +26,7 @@
   --text-muted: #94A3B8;
   --text-inverse: #FFFFFF;
 
-  /* Risk Semantics (PRD Bab 13.2) */
+  /* Risk Semantics */
   --risk-low: #15803D;
   --risk-low-bg: #DCFCE7;
   --risk-low-border: #86EFAC;
@@ -73,10 +73,17 @@
   --shadow-xl: 0 20px 35px -5px rgba(46, 16, 101, 0.12);
   --shadow-glow: 0 0 20px rgba(109, 40, 217, 0.25);
 
-  /* Typography Families */
+  /* Typography Families & Sizes */
   --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'Fira Code', monospace;
+
+  --font-xs: 0.75rem;
+  --font-sm: 0.8125rem;
+  --font-base: 0.875rem;
+  --font-md: 1rem;
+  --font-lg: 1.125rem;
+  --font-xl: 1.25rem;
 
   /* Transitions */
   --transition-fast: 0.15s ease;

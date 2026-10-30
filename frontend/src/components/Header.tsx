@@ -165,11 +165,12 @@ export const Header: React.FC<HeaderProps> = ({ backendOnline, onRefreshHealth, 
         }
 
         .hero-title {
-          font-size: clamp(2rem, 4vw, 2.75rem);
+          font-size: clamp(1.6rem, 5vw, 2.75rem);
           font-weight: 800;
           color: var(--white);
           line-height: 1.2;
           margin-bottom: var(--space-3);
+          word-break: break-word;
         }
 
         .highlight-text {
@@ -179,10 +180,50 @@ export const Header: React.FC<HeaderProps> = ({ backendOnline, onRefreshHealth, 
         }
 
         .hero-description {
-          font-size: 1.05rem;
+          font-size: clamp(0.875rem, 2.5vw, 1.05rem);
           color: rgba(255, 255, 255, 0.88);
           line-height: 1.6;
           margin-bottom: 0;
+        }
+
+        @media (max-width: 640px) {
+          .hero-header {
+            padding: var(--space-4) 0 var(--space-8);
+          }
+
+          .header-nav {
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            padding-bottom: var(--space-4);
+          }
+
+          .brand-logo {
+            gap: var(--space-2);
+          }
+
+          .logo-icon {
+            width: 36px;
+            height: 36px;
+          }
+
+          .brand-name {
+            font-size: 1.25rem;
+          }
+
+          .status-pill {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+          }
+
+          .hero-content {
+            margin-top: var(--space-2);
+          }
+        }
+
+        @media (max-width: 380px) {
+          .brand-badge {
+            display: none;
+          }
         }
       `}</style>
     </header>

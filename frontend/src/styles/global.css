@@ -22,6 +22,7 @@ body {
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
+  overflow-wrap: break-word;
 }
 
 /* Subtle Animated Background Aura */
@@ -65,6 +66,8 @@ button {
   cursor: pointer;
   border: none;
   outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 textarea, input {
@@ -107,6 +110,13 @@ textarea, input {
   box-shadow: var(--shadow-md);
   padding: var(--space-6);
   transition: box-shadow var(--transition-normal), border-color var(--transition-normal);
+}
+
+@media (max-width: 640px) {
+  .card, .glass-card {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
 }
 
 /* Button Utilities */

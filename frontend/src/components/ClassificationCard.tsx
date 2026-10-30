@@ -182,6 +182,22 @@ export const ClassificationCard: React.FC<ClassificationCardProps> = ({ classifi
           border-radius: var(--radius-full);
           transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
+
+        @media (max-width: 640px) {
+          .class-icon-wrapper {
+            width: 42px;
+            height: 42px;
+          }
+
+          .class-label-title {
+            font-size: 1.125rem;
+          }
+
+          .meter-label-row {
+            flex-wrap: wrap;
+            gap: 2px;
+          }
+        }
       `}</style>
     </div>
   );

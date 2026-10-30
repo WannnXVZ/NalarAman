@@ -20,8 +20,8 @@ export const Footer: React.FC = () => {
             <h5 className="footer-heading">Dokumentasi Proyek</h5>
             <ul className="footer-links">
               <li>
-                <a href="#prd" onClick={(e) => { e.preventDefault(); alert('PRD lengkap tersimpan di folder docs/PRD_NalarAman.html'); }}>
-                  Product Requirements Document (PRD)
+                <a href="#docs" onClick={(e) => { e.preventDefault(); alert('Dokumentasi lengkap tersimpan di folder docs/'); }}>
+                  Dokumentasi Spesifikasi Produk
                 </a>
               </li>
               <li>
@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
           <div className="footer-col-compliance">
             <h5 className="footer-heading">Integritas & Etika Riset</h5>
             <p className="footer-compliance-text">
-              Seluruh pemrosesan teks dilakukan tanpa penyimpanan pesan permanen tanpa persetujuan pengguna (PRD Bab 26). Sistem membedakan secara tegas antara estimasi statistik dan bukti nyata.
+              Seluruh pemrosesan teks dilakukan tanpa penyimpanan pesan permanen tanpa persetujuan pengguna. Sistem membedakan secara tegas antara estimasi statistik dan bukti nyata.
             </p>
           </div>
         </div>
@@ -139,6 +139,8 @@ export const Footer: React.FC = () => {
           font-size: 0.8125rem;
           color: var(--text-secondary);
           transition: color var(--transition-fast);
+          padding: 3px 0;
+          display: inline-block;
         }
 
         .footer-links a:hover {
@@ -162,6 +164,17 @@ export const Footer: React.FC = () => {
           font-size: 0.75rem;
           color: var(--text-muted);
           text-align: center;
+        }
+
+        @media (max-width: 640px) {
+          .main-footer {
+            margin-top: var(--space-8);
+            padding: var(--space-6) 0 var(--space-4);
+          }
+
+          .footer-grid {
+            gap: var(--space-5);
+          }
         }
 
         @media (min-width: 640px) {

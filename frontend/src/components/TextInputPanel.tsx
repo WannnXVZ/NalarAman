@@ -303,6 +303,44 @@ export const TextInputPanel: React.FC<TextInputPanelProps> = ({
         .counter-sep {
           opacity: 0.5;
         }
+
+        @media (max-width: 640px) {
+          .input-textarea {
+            font-size: 1rem; /* 16px prevents mobile browser zoom */
+            padding: var(--space-3);
+            min-height: 120px;
+          }
+
+          .panel-header {
+            flex-direction: column;
+            gap: var(--space-2);
+          }
+
+          .panel-actions {
+            align-self: flex-start;
+          }
+
+          .panel-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: var(--space-3);
+          }
+
+          .presets-wrapper {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+          }
+
+          .preset-btn {
+            padding: 6px 12px;
+            min-height: 32px;
+          }
+
+          .counter-badge {
+            align-self: flex-end;
+          }
+        }
       `}</style>
     </div>
   );
