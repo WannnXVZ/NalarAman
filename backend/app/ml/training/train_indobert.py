@@ -194,13 +194,72 @@ def run_indobert_finetuning(epochs: int = 3, batch_size: int = 8, lr: float = 2e
     trainer.save_model(OUTPUT_DIR)
     tokenizer.save_pretrained(OUTPUT_DIR)
 
+    # 7. Evaluasi IndoBERT pada Data Uji
+    from sklearn.metrics import (
+        accuracy_score,
+        precision_score,
+        recall_score,
+        f1_score
+    )
+
+    print("\nMengevaluasi IndoBERT pada data uji...")
+
+    test_results = trainer.predict(test_dataset)
+
+    predictions = test_results.predictions.argmax(axis=-1)
+    labels = test_results.label_ids
+
+    accuracy = accuracy_score(labels, predictions)
+
+    precision = precision_score(
+        labels, predictions,
+        average="macro",
+        zero_division=0
+    )
+
+    recall = recall_score(
+        labels, predictions,
+        average="macro",
+        zero_division=0
+    )
+
+    f1 = f1_score(
+        labels, predictions,
+        average="macro",
+        zero_division=0
+    )
+
+    scam_idx = label2id["Scam"]
+
+    recall_scam = recall_score(
+        labels,
+        predictions,
+        labels=[scam_idx],
+        average="macro",
+        zero_division=0
+    )
+
+    print("\n===== HASIL EVALUASI INDOBERT =====")
+    print(f"Accuracy    : {accuracy:.3f}")
+    print(f"Precision   : {precision:.3f}")
+    print(f"Recall      : {recall:.3f}")
+    print(f"F1-score    : {f1:.3f}")
+    print(f"Recall Scam : {recall_scam:.3f}")
+
     metadata = {
         "model_name": "IndoBERT (indobenchmark/indobert-base-p1)",
         "version": "1.0.0",
         "trained_at": datetime.now(timezone.utc).isoformat(),
         "training_time_seconds": round(train_time, 2),
         "classes": ["Normal", "Promosi", "Scam"],
-        "metrics_test": test_res,
+        "metrics_test": {
+            "accuracy": round(float(accuracy), 4),
+            "precision": round(float(precision), 4),
+            "recall": round(float(recall), 4),
+            "f1": round(float(f1), 4),
+            "recall_scam": round(float(recall_scam), 4),
+            "raw_eval": test_res
+        },
         "hardware": dep_status["gpu_name"]
     }
     with open(os.path.join(OUTPUT_DIR, "metadata.json"), "w", encoding="utf-8") as f:

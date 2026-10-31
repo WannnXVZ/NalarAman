@@ -10,8 +10,8 @@
 | Model | Accuracy | Macro Precision | Macro Recall | Macro F1-score | Status Implementasi | Catatan Ilmiah |
 |---|:---:|:---:|:---:|:---:|:---:|---|
 | **Baseline v1: TF-IDF + Logistic Regression (C=1.0)** | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 📦 *Diarsipkan (v1)* | 90 sampel awal, model sangat konservatif (~50% confidence). |
-| **Baseline v2: TF-IDF + Logistic Regression (C=10.0)** | **0.9927** | **0.9928** | **0.9926** | **0.9927** | ✅ **Aktif di Backend (v2)** | 6.408 sampel (Sintetis + Real Benchmark). Akurasi real-world subset: **96.39%**. Keyakinan tegas (95-98%). |
-| **Model Utama: IndoBERT (Fine-Tuned)** | *Menunggu Finetuning* | *—* | *—* | *—* | ⏳ *Arsitektur Siap* | Skrip `train_indobert.py` siap dijalankan pada GPU RTX 3050 Laptop (VRAM 4GB). |
+| **Baseline v2: TF-IDF + Logistic Regression (C=10.0)** | 0.9927 | 0.9928 | 0.9926 | 0.9927 | ✅ *Baseline Komparasi* | Test set 962 sampel. Akurasi sub-populasi nyata: **96.39%** (Macro F1: 0.9590). |
+| **Model Utama: IndoBERT (Fine-Tuned)** | **0.9958** | **0.9959** | **0.9957** | **0.9958** | 🚀 **Model Utama Aktif** | Test set 962 sampel. Akurasi sub-populasi nyata: **97.94%** (Macro F1: 0.9754). Recall Scam: **99.37%**. |
 
 ---
 
