@@ -74,8 +74,18 @@ export const AnalyzePage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    verifyBackend();
-  }, [verifyBackend]);
+    let active = true;
+    checkBackendHealth()
+      .then((health) => {
+        if (active) setBackendOnline(health.backend_active);
+      })
+      .catch(() => {
+        if (active) setBackendOnline(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const executeAnalysis = useCallback(async (textToAnalyze: string) => {
     const validation = validateInputText(textToAnalyze);

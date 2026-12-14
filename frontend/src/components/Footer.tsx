@@ -17,14 +17,13 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="footer-right">
-            <h2 className="footer-heading">Referensi Repositori</h2>
-            <ul className="footer-ref-list">
-              <li><code>docs/PRD_NalarAman.html</code></li>
-              <li><code>docs/api-contract.md</code></li>
-              <li><code>docs/design-system.md</code></li>
-              <li><code>docs/limitations.md</code></li>
+            <h2 className="footer-heading">Komponen Analisis</h2>
+            <ul className="footer-spec-list">
+              <li>IndoBERT</li>
+              <li>LIME (XAI)</li>
+              <li>RapidOCR</li>
             </ul>
-            <p className="footer-stack">FastAPI · React 19 · TypeScript · LIME</p>
+            <p className="footer-stack">FastAPI · React 19 · TypeScript</p>
           </div>
         </div>
       </div>
@@ -109,7 +108,7 @@ export const Footer: React.FC = () => {
           margin: 0;
         }
 
-        .footer-ref-list {
+        .footer-spec-list {
           list-style: none;
           padding: 0;
           margin: 0;
@@ -119,12 +118,12 @@ export const Footer: React.FC = () => {
         }
 
         @media (min-width: 768px) {
-          .footer-ref-list {
+          .footer-spec-list {
             justify-content: flex-end;
           }
         }
 
-        .footer-ref-list code {
+        .footer-spec-list li {
           font-family: var(--font-mono);
           font-size: 0.72rem;
           color: var(--brand-navy);
@@ -132,7 +131,6 @@ export const Footer: React.FC = () => {
           border: 1px solid var(--border-card);
           padding: 3px 8px;
           border-radius: var(--radius-sm);
-          display: inline-block;
         }
 
         .footer-stack {

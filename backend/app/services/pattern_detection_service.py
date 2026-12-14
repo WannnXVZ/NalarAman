@@ -45,9 +45,18 @@ def detect_social_engineering_patterns(text: str) -> List[SocialEngineeringIndic
             basis="rule-based (file extension heuristic)"
         ))
 
-    # 5. Permintaan Informasi Kredensial Sensitif
-    sensitive_regex = r'(otp|pin\b|password|kata\s+sandi|cvv|nomor\s+kartu|kode\s+verifikasi|6\s*digit|nomor\s+rekening)'
-    if re.search(sensitive_regex, text_lower):
+    # 5. Permintaan Informasi Kredensial Sensitif (abaikan kalimat peringatan/larangan seperti "jangan berikan PIN")
+    sensitive_regex = r'\b(otp|pin|password|kata\s+sandi|cvv|nomor\s+kartu|kode\s+verifikasi|6\s*digit|nomor\s+rekening)\b'
+    negation_prefix_regex = r'(jangan|tidak\s+pernah|dilarang|hindari)\s+(pernah\s+)?(memberi\s*kan|beri\s*kan|membagi\s*kan|bagi\s*kan|mengirim\s*kan|kirim\s*kan|meminta|minta|menyebut\s*kan|sebut\s*kan)\b'
+    has_credential_request = False
+    for match in re.finditer(sensitive_regex, text_lower):
+        clause_prefix = text_lower[max(0, match.start() - 60):match.start()]
+        clause_prefix = re.split(r'[.!?\n;,]', clause_prefix)[-1]
+        if not re.search(negation_prefix_regex, clause_prefix):
+            has_credential_request = True
+            break
+
+    if has_credential_request:
         indicators.append(SocialEngineeringIndicator(
             indicator="Permintaan Informasi Kredensial Sensitif",
             description="Meminta data rahasia perbankan atau kode verifikasi (OTP/PIN/CVV) yang seharusnya tidak boleh dibagikan kepada siapapun.",

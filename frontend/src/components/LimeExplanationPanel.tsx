@@ -47,7 +47,8 @@ export const LimeExplanationPanel: React.FC<LimeExplanationPanelProps> = ({ expl
               const isSupportingScam = item.direction === 'mendukung_scam';
               const absWeight = Math.abs(item.weight);
               const relativeWidth = Math.max(Math.round((absWeight / maxAbsWeight) * 100), 8);
-              const formattedWeight = item.weight > 0 ? `+${item.weight.toFixed(2)}` : item.weight.toFixed(2);
+              const normalizedWeight = Math.abs(item.weight) < 0.005 ? 0 : item.weight;
+              const formattedWeight = normalizedWeight > 0 ? `+${normalizedWeight.toFixed(2)}` : normalizedWeight.toFixed(2);
 
               return (
                 <div key={idx} className="contribution-row">
