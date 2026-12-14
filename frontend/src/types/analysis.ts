@@ -41,7 +41,6 @@ export interface AnalyzeResponse {
   risk_assessment: RiskAssessment;
   explanation: LimeExplanation;
   warnings: string[];
-  is_mock?: boolean; // Label jelas jika berasal dari demonstrasi UI
 }
 
 export interface ComponentStatus {

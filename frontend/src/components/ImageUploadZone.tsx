@@ -27,7 +27,7 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
     setErrorMessage(null);
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setErrorMessage('Format berkas tidak didukung. Harap pilih gambar format JPG, PNG, atau WebP.');
+      setErrorMessage('Format berkas tidak didukung. Pilih gambar berformat JPG, PNG, atau WebP.');
       return;
     }
 
@@ -36,12 +36,15 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
       return;
     }
 
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
     onImageSelected(file);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     setIsDragOver(false);
 
@@ -50,7 +53,7 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
     }
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     setIsDragOver(true);
   };
@@ -78,25 +81,17 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
   };
 
   return (
-    <div className="image-upload-wrapper card">
+    <div className="image-upload-wrapper">
       <div className="upload-header">
-        <div className="upload-title-row">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <polyline points="21 15 16 10 5 21" />
-          </svg>
-          <h3 className="upload-title">Analisis Screenshot Percakapan (OCR)</h3>
-          <span className="badge-ocr">Tahap Lanjutan</span>
-        </div>
+        <h3 className="upload-title">Ekstraksi teks dari tangkapan layar (OCR)</h3>
         <p className="upload-desc">
-          Unggah tangkapan layar chat (WhatsApp, SMS, Bukti Transfer) untuk diekstraksi teksnya secara otomatis menggunakan model AI RapidOCR.
+          Unggah tangkapan layar percakapan WhatsApp, SMS, atau bukti transaksi. Mesin OCR (RapidOCR) akan membaca teksnya agar dapat Anda periksa sebelum dianalisis.
         </p>
       </div>
 
       {errorMessage && (
-        <div className="error-alert">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="error-alert" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -106,49 +101,57 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
       )}
 
       {!selectedFile ? (
-        <div
-          className={`dropzone ${isDragOver ? 'drag-over' : ''}`}
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onClick={() => fileInputRef.current?.click()}
-        >
+        <div className="dropzone-outer">
           <input
             ref={fileInputRef}
+            id="ocr-file-input"
             type="file"
             accept="image/png,image/jpeg,image/webp"
-            style={{ display: 'none' }}
+            className="sr-only"
             onChange={handleInputChange}
           />
-          <div className="dropzone-content">
-            <div className="dropzone-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <button
+            type="button"
+            className={`dropzone ${isDragOver ? 'drag-over' : ''}`}
+            onDrop={handleDrop}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <span className="dropzone-icon" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
-            </div>
-            <p className="dropzone-text">
-              <strong>Klik untuk memilih gambar</strong> atau seret tangkapan layar ke area ini
-            </p>
-            <p className="dropzone-hint">Mendukung format PNG, JPG, WebP (Maksimum 5 MB)</p>
-          </div>
+            </span>
+            <span className="dropzone-text">
+              <strong>Pilih berkas gambar</strong> atau seret tangkapan layar ke area ini
+            </span>
+            <span className="dropzone-hint">Format PNG, JPG, atau WebP (maksimum 5 MB)</span>
+          </button>
         </div>
       ) : (
         <div className="preview-container">
           <div className="preview-card">
             {previewUrl && (
-              <img src={previewUrl} alt="Preview Screenshot" className="preview-image" />
+              <img
+                src={previewUrl}
+                alt={`Pratinjau tangkapan layar ${selectedFile.name}`}
+                width={110}
+                height={110}
+                className="preview-image"
+              />
             )}
             <div className="preview-info">
               <div className="file-meta">
                 <span className="file-name">{selectedFile.name}</span>
-                <span className="file-size">({(selectedFile.size / 1024).toFixed(1)} KB)</span>
+                <span className="file-size">{(selectedFile.size / 1024).toFixed(1)} KB</span>
               </div>
               <div className="preview-actions">
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="btn btn-secondary"
                   onClick={handleClear}
                   disabled={isExtracting}
                 >
@@ -162,18 +165,11 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
                 >
                   {isExtracting ? (
                     <>
-                      <span className="spinner-sm" />
-                      Mengekstraksi Teks (OCR)...
+                      <span className="spinner-sm" aria-hidden="true" />
+                      <span>Mengekstrak Teks...</span>
                     </>
                   ) : (
-                    <>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="4 7 4 4 20 4 20 7" />
-                        <line x1="9" y1="20" x2="15" y2="20" />
-                        <line x1="12" y1="4" x2="12" y2="20" />
-                      </svg>
-                      Ekstraksi Teks via OCR
-                    </>
+                    <span>Ekstrak Teks via OCR</span>
                   )}
                 </button>
               </div>
@@ -183,77 +179,61 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
       )}
 
       <div className="privacy-callout">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
         <span>
-          <strong>Privasi Terjamin:</strong> Gambar Anda hanya diproses di memori RAM sementara untuk ekstraksi teks OCR dan segera dihapus setelah selesai. Gambar tidak disimpan permanen di server.
+          <strong>Penanganan Privasi:</strong> Gambar diproses sementara di memori untuk pembacaan teks OCR dan tidak disimpan secara permanen di server.
         </span>
       </div>
 
       <style>{`
-        .image-upload-wrapper {
-          margin-bottom: var(--space-6);
-        }
-
         .upload-header {
           margin-bottom: var(--space-4);
         }
 
-        .upload-title-row {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: var(--space-2);
-          margin-bottom: var(--space-1);
-        }
-
         .upload-title {
-          font-size: var(--font-base);
+          font-size: var(--font-md);
           font-weight: 700;
-          color: var(--text-primary);
-        }
-
-        .badge-ocr {
-          font-size: 0.7rem;
-          padding: 2px 8px;
-          background: #EDE9FE;
-          color: var(--primary);
-          border-radius: var(--radius-full);
-          font-weight: 600;
+          color: var(--brand-navy);
+          margin-bottom: 4px;
         }
 
         .upload-desc {
-          font-size: var(--font-sm);
+          font-size: 0.8125rem;
           color: var(--text-secondary);
+          margin: 0;
         }
 
         .dropzone {
-          border: 2px dashed var(--border-color);
+          width: 100%;
+          border: 2px dashed var(--border-input);
           border-radius: var(--radius-lg);
-          padding: var(--space-8);
+          padding: var(--space-8) var(--space-4);
           text-align: center;
-          cursor: pointer;
-          transition: all var(--transition-fast);
-          background: #FAFAFC;
-        }
-
-        .dropzone:hover, .dropzone.drag-over {
-          border-color: var(--primary);
-          background: #F5F3FF;
-        }
-
-        .dropzone-content {
+          background: #FAFEFF;
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: var(--space-2);
+          transition: border-color var(--transition-fast), background-color var(--transition-fast);
+        }
+
+        .dropzone:hover,
+        .dropzone.drag-over {
+          border-color: var(--brand-cobalt);
+          background: var(--surface-tint);
+        }
+
+        .dropzone:active {
+          background: var(--surface-tint-strong);
         }
 
         .dropzone-icon {
-          color: var(--primary);
-          margin-bottom: var(--space-2);
+          color: var(--brand-cobalt);
+          margin-bottom: var(--space-1);
+          display: inline-flex;
         }
 
         .dropzone-text {
@@ -275,9 +255,9 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
           gap: var(--space-4);
           align-items: center;
           padding: var(--space-4);
-          border: 1px solid var(--border-color);
+          border: 1px solid var(--border-subtle);
           border-radius: var(--radius-md);
-          background: #FAF5FF;
+          background: var(--surface-tint);
         }
 
         .preview-image {
@@ -285,11 +265,13 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
           height: 110px;
           object-fit: cover;
           border-radius: var(--radius-sm);
-          border: 1px solid #E9D5FF;
+          border: 1px solid var(--border-card);
+          flex-shrink: 0;
         }
 
         .preview-info {
           flex: 1;
+          min-width: 0;
           display: flex;
           flex-direction: column;
           gap: var(--space-3);
@@ -298,6 +280,7 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
         .file-meta {
           display: flex;
           flex-direction: column;
+          gap: 2px;
         }
 
         .file-name {
@@ -314,6 +297,7 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
 
         .preview-actions {
           display: flex;
+          flex-wrap: wrap;
           gap: var(--space-3);
           align-items: center;
         }
@@ -327,7 +311,8 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
           color: var(--risk-high);
           border: 1px solid var(--risk-high-border);
           border-radius: var(--radius-md);
-          font-size: var(--font-sm);
+          font-size: 0.8125rem;
+          font-weight: 600;
           margin-bottom: var(--space-3);
         }
 
@@ -337,43 +322,50 @@ export const ImageUploadZone: React.FC<ImageUploadZoneProps> = ({
           gap: var(--space-2);
           margin-top: var(--space-4);
           padding: var(--space-3) var(--space-4);
-          background: #F8FAFC;
+          background: var(--surface-tint);
+          border: 1px solid var(--border-subtle);
           border-radius: var(--radius-md);
           font-size: var(--font-xs);
           color: var(--text-secondary);
-          border-left: 3px solid var(--primary);
+          line-height: 1.5;
+        }
+
+        .privacy-callout svg {
+          flex-shrink: 0;
+          margin-top: 2px;
+          color: var(--brand-cobalt);
         }
 
         .spinner-sm {
-          width: 14px;
-          height: 14px;
+          width: 15px;
+          height: 15px;
           border: 2px solid rgba(255, 255, 255, 0.4);
-          border-top-color: #FFFFFF;
+          border-top-color: var(--white);
           border-radius: 50%;
           animation: spin 0.8s linear infinite;
         }
 
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-
         @media (max-width: 640px) {
           .dropzone {
-            padding: var(--space-5) var(--space-3);
+            padding: var(--space-6) var(--space-3);
           }
+
           .preview-card {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: stretch;
           }
+
           .preview-image {
             width: 100%;
             height: 160px;
           }
+
           .preview-actions {
-            width: 100%;
             flex-direction: column;
+            align-items: stretch;
           }
-          .preview-actions button {
+
+          .preview-actions .btn {
             width: 100%;
           }
         }

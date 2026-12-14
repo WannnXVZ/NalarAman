@@ -1,51 +1,50 @@
 :root {
-  /* Brand Palettes */
-  --primary: #6D28D9;
-  --primary-hover: #5B21B6;
-  --primary-purple: #6D28D9;
-  --primary-purple-hover: #5B21B6;
-  --accent-purple: #8B5CF6;
-  --accent-purple-light: #A78BFA;
-  --accent-purple-subtle: #DDD6FE;
-  --dark-purple: #2E1065;
-  --deep-purple: #1E0847;
-  --lavender-bg: #F5F3FF;
-  --lavender-surface: #EDE9FE;
+  /* Ocean-Blue Brand Palette (User-Supplied Swatches) */
+  --brand-navy: #03045E;
+  --brand-navy-soft: #0C1B6E;
+  --brand-cobalt: #0077B6;
+  --brand-cobalt-hover: #005F92;
+  --brand-cobalt-active: #004A73;
+  --brand-cyan: #00B4D8;
+  --brand-sky: #90E0EF;
+  --brand-ice: #CAF0F8;
 
-  /* Surfaces & Neutrals */
+  /* Surfaces & Borders */
   --white: #FFFFFF;
-  --surface-glass: rgba(255, 255, 255, 0.85);
-  --border-neutral: #E5E7EB;
-  --border-color: #E5E7EB;
-  --border-lavender: #DDD6FE;
-  --border-lavender-glow: rgba(139, 92, 246, 0.35);
+  --surface-canvas: #CAF0F8;
+  --surface-tint: #EFFAFE;
+  --surface-tint-strong: #E2F6FC;
+  --border-subtle: #B6E3EE;
+  --border-card: #9EDBEC;
+  --border-input: #B5D5E0;
 
-  /* Typography Colors */
-  --text-primary: #172033;
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
+  /* Typography Colors (All verified WCAG AA >= 4.5:1 on white, tint, and #CAF0F8) */
+  --text-primary: #0F2342;
+  --text-secondary: #334E68;
+  --text-muted: #486581;
+  --text-link: #005F92;
   --text-inverse: #FFFFFF;
 
-  /* Risk Semantics */
+  /* Semantic Risk Colors */
   --risk-low: #15803D;
   --risk-low-bg: #DCFCE7;
   --risk-low-border: #86EFAC;
 
-  --risk-med: #B45309;
+  --risk-med: #92400E;
   --risk-med-bg: #FEF3C7;
-  --risk-med-border: #FDE68A;
+  --risk-med-border: #F59E0B;
 
   --risk-high: #B91C1C;
   --risk-high-bg: #FEE2E2;
   --risk-high-border: #FCA5A5;
 
-  /* Classification Colors */
+  /* Classification Accents */
   --class-normal: #15803D;
   --class-normal-bg: #F0FDF4;
   --class-scam: #B91C1C;
   --class-scam-bg: #FEF2F2;
-  --class-promo: #2563EB;
-  --class-promo-bg: #EFF6FF;
+  --class-promo: #005F92;
+  --class-promo-bg: #EFFAFE;
 
   /* Spacing Scale (4px base) */
   --space-1: 4px;
@@ -60,33 +59,28 @@
 
   /* Border Radii */
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(46, 16, 101, 0.04);
-  --shadow-md: 0 4px 12px rgba(46, 16, 101, 0.06);
-  --shadow-lg: 0 10px 25px -3px rgba(46, 16, 101, 0.08), 0 4px 6px -2px rgba(46, 16, 101, 0.04);
-  --shadow-xl: 0 20px 35px -5px rgba(46, 16, 101, 0.12);
-  --shadow-glow: 0 0 20px rgba(109, 40, 217, 0.25);
+  /* Elevation Shadows (Restrained editorial elevation on ice-cyan canvas) */
+  --shadow-card: 0 2px 10px rgba(3, 4, 94, 0.05);
+  --shadow-workspace: 0 6px 22px rgba(3, 4, 94, 0.08);
 
-  /* Typography Families & Sizes */
-  --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  --font-mono: 'Fira Code', monospace;
+  /* Typography */
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --font-xs: 0.75rem;
-  --font-sm: 0.8125rem;
-  --font-base: 0.875rem;
+  --font-sm: 0.875rem;
+  --font-base: 0.9375rem;
   --font-md: 1rem;
   --font-lg: 1.125rem;
   --font-xl: 1.25rem;
 
-  /* Transitions */
+  /* Transitions (MOTION 1: crisp state transitions only) */
   --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 0.22s ease;
 }

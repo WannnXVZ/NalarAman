@@ -11,6 +11,7 @@ dist/
 build/
 
 # Misc & Environment
+.netlify/
 .DS_Store
 *.pem
 .env
@@ -48,6 +49,11 @@ wheels/
 # Machine Learning Artifacts & Models
 backend/app/ml/artifacts/*
 !backend/app/ml/artifacts/.gitkeep
+
+# Private / Internal Documentation (keep screenshots for README)
+docs/*
+!docs/screenshots/
+!docs/screenshots/**
 
 # IDEs
 .idea/
