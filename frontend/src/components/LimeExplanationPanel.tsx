@@ -7,107 +7,91 @@ interface LimeExplanationPanelProps {
 
 export const LimeExplanationPanel: React.FC<LimeExplanationPanelProps> = ({ explanation }) => {
   const { available, contributions = [], reason, computation_time_ms } = explanation;
+  const maxAbsWeight = Math.max(...contributions.map((c) => Math.abs(c.weight)), 0.01);
 
   return (
-    <div className="lime-panel-card glass-card">
+    <section className="lime-panel-card surface-card" aria-labelledby="lime-panel-heading">
       <div className="lime-panel-header">
-        <div className="lime-header-title-wrap">
-          <div className="badge-xai-tech">
-            <span className="dot-pulse"></span>
-            <span>Explainable AI Engine (LIME)</span>
-          </div>
-          <h3 className="lime-title">Transparansi Faktor Prediksi (XAI)</h3>
+        <div>
+          <span className="card-kicker">Explainable AI (LIME)</span>
+          <h3 id="lime-panel-heading" className="lime-title">
+            Kontribusi kata terhadap skor Scam
+          </h3>
+          <p className="lime-subtitle">
+            Bobot positif mendorong klasifikasi ke arah penipuan, sedangkan bobot negatif menurunkannya.
+          </p>
         </div>
 
-        {available && computation_time_ms && (
+        {available && computation_time_ms !== undefined && (
           <span className="computation-badge">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            Inference: {computation_time_ms} ms
+            Komputasi: {computation_time_ms} ms
           </span>
         )}
       </div>
 
-      <p className="lime-subtitle">
-        Metode <strong>Local Interpretable Model-agnostic Explanations (LIME)</strong> mengukur kata atau frasa spesifik yang paling berpengaruh menaikkan atau menurunkan skor penipuan pada pesan ini.
-      </p>
-
-      {available ? (
-        <div className="lime-contributions-container">
-          <div className="lime-legend-bar">
-            <div className="legend-item supporting">
-              <span className="legend-box supporting"></span>
-              <span>Kata pemicu indikasi Scam (Bobot Positif)</span>
+      {available && contributions.length > 0 ? (
+        <div className="lime-body">
+          <div className="lime-legend-bar" aria-label="Keterangan warna bobot kata">
+            <div className="legend-item">
+              <span className="legend-box supporting" aria-hidden="true" />
+              <span>Bobot positif mendorong Scam</span>
             </div>
-            <div className="legend-item mitigating">
-              <span className="legend-box mitigating"></span>
-              <span>Kata yang menurunkan risiko / Normal (Bobot Negatif)</span>
+            <div className="legend-item">
+              <span className="legend-box mitigating" aria-hidden="true" />
+              <span>Bobot negatif menurunkan Scam</span>
             </div>
           </div>
 
           <div className="contributions-list">
-            {(() => {
-              const maxAbsWeight = Math.max(...contributions.map(c => Math.abs(c.weight)), 0.01);
+            {contributions.map((item, idx) => {
+              const isSupportingScam = item.direction === 'mendukung_scam';
+              const absWeight = Math.abs(item.weight);
+              const relativeWidth = Math.max(Math.round((absWeight / maxAbsWeight) * 100), 8);
+              const formattedWeight = item.weight > 0 ? `+${item.weight.toFixed(2)}` : item.weight.toFixed(2);
 
-              return contributions.map((item, idx) => {
-                const isSupportingScam = item.direction === 'mendukung_scam';
-                const absWeight = Math.abs(item.weight);
-                // Skala relatif proporsional terhadap kata berbobot tertinggi (maksimal 88% lebar, minimal 18% agar tag terbaca)
-                const relativeRatio = absWeight / maxAbsWeight;
-                const percentageWidth = Math.max(Math.round(relativeRatio * 88), 18);
+              return (
+                <div key={idx} className="contribution-row">
+                  <code className="token-code">{item.token}</code>
 
-                return (
-                  <div key={idx} className="contribution-row">
-                    <div className="token-label-col">
-                      <code className="token-code">{item.token}</code>
-                      <span className="token-score">
-                        {item.weight > 0 ? `+${item.weight.toFixed(2)}` : item.weight.toFixed(2)}
-                      </span>
-                    </div>
-
-                    <div className="bar-track-col">
-                      <div
-                        className={`bar-fill ${isSupportingScam ? 'bar-scam' : 'bar-normal'}`}
-                        style={{ width: `${percentageWidth}%` }}
-                      >
-                        <span className="bar-tag">
-                          {isSupportingScam ? 'Pemicu Risiko' : 'Mereduksi Risiko'}
-                        </span>
-                      </div>
-                    </div>
+                  <div className="bar-track" aria-hidden="true">
+                    <div
+                      className={`bar-fill ${isSupportingScam ? 'bar-scam' : 'bar-normal'}`}
+                      style={{ width: `${relativeWidth}%` }}
+                    />
                   </div>
-                );
-              });
-            })()}
+
+                  <div className="score-meta">
+                    <span className={`token-score ${isSupportingScam ? 'score-scam' : 'score-normal'}`}>
+                      {formattedWeight}
+                    </span>
+                    <span className={`direction-label ${isSupportingScam ? 'dir-scam' : 'dir-normal'}`}>
+                      {isSupportingScam ? 'Pemicu Risiko' : 'Mereduksi Risiko'}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <div className="lime-educational-callout">
-            <div className="callout-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="16" x2="12" y2="12"/>
-                <line x1="12" y1="8" x2="12.01" y2="8"/>
-              </svg>
-            </div>
             <p className="callout-text">
-              <strong>Mengapa visualisasi ini penting?</strong> Sistem XAI tidak bekerja seperti kotak hitam (black-box). Anda dapat melihat langsung alasan model menaruh perhatian pada frasa tersebut, sehingga membantu Anda memahami teknik manipulasi pelaku penipuan.
+              <strong>Memahami LIME:</strong> Local Interpretable Model-agnostic Explanations menunjukkan kata spesifik yang paling berpengaruh pada prediksi model, bukan bukti sebab-akibat hukum, sehingga Anda dapat menilai konteks pesan secara mandiri.
             </p>
           </div>
         </div>
       ) : (
-        <div className="lime-unavailable-box">
-          <div className="unavailable-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <div className="lime-unavailable-box" role="status">
+          <div className="unavailable-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <circle cx="12" cy="12" r="10" />
-              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
           </div>
-          <div className="unavailable-content">
-            <h4 className="unavailable-title">Penjelasan XAI (LIME) Sementara Tidak Tersedia</h4>
+          <div>
+            <h4 className="unavailable-title">Penjelasan bobot kata LIME tidak tersedia</h4>
             <p className="unavailable-desc">
-              {reason || 'Komponen visualisasi bobot kata LIME sedang tidak aktif atau membutuhkan prosesor/waktu komputasi lebih lanjut. Hasil klasifikasi dan pola social engineering di atas tetap valid.'}
+              {reason || 'Komponen visualisasi bobot kata LIME belum tersedia untuk pesan ini. Anda tetap dapat mengacu pada hasil klasifikasi dan daftar indikator pola di atas.'}
             </p>
           </div>
         </div>
@@ -116,231 +100,247 @@ export const LimeExplanationPanel: React.FC<LimeExplanationPanelProps> = ({ expl
       <style>{`
         .lime-panel-card {
           padding: var(--space-5);
-          margin-bottom: var(--space-6);
+          margin-bottom: var(--space-5);
         }
 
         .lime-panel-header {
           display: flex;
           align-items: flex-start;
           justify-content: space-between;
+          flex-wrap: wrap;
           gap: var(--space-3);
-          margin-bottom: var(--space-2);
+          margin-bottom: var(--space-4);
         }
 
-        .lime-header-title-wrap {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-
-        .badge-xai-tech {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-size: 0.6875rem;
+        .card-kicker {
+          display: block;
+          font-size: var(--font-xs);
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--primary-purple);
-          background: #EDE9FE;
-          padding: 2px 10px;
-          border-radius: var(--radius-full);
-          width: fit-content;
-        }
-
-        .dot-pulse {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: var(--primary-purple);
-          box-shadow: 0 0 6px var(--primary-purple);
+          color: var(--text-link);
+          margin-bottom: 2px;
         }
 
         .lime-title {
-          font-size: 1.25rem;
+          font-size: 1.15rem;
           font-weight: 800;
-          color: var(--dark-purple);
-        }
-
-        .computation-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          font-size: 0.75rem;
-          color: var(--text-secondary);
-          background: #F1F5F9;
-          padding: 4px 8px;
-          border-radius: var(--radius-sm);
+          color: var(--brand-navy);
+          margin-bottom: 4px;
         }
 
         .lime-subtitle {
-          font-size: 0.875rem;
+          font-size: 0.8125rem;
           color: var(--text-secondary);
-          line-height: 1.5;
-          margin-bottom: var(--space-4);
+          margin: 0;
+        }
+
+        .computation-badge {
+          font-family: var(--font-mono);
+          font-size: var(--font-xs);
+          font-weight: 600;
+          color: var(--text-secondary);
+          background: var(--surface-tint);
+          border: 1px solid var(--border-subtle);
+          padding: 4px 10px;
+          border-radius: var(--radius-sm);
         }
 
         .lime-legend-bar {
           display: flex;
           flex-wrap: wrap;
           gap: var(--space-4);
-          background: #F8FAFC;
-          border: 1px solid var(--border-neutral);
-          border-radius: var(--radius-md);
-          padding: var(--space-3) var(--space-4);
           margin-bottom: var(--space-4);
         }
 
         .legend-item {
           display: flex;
           align-items: center;
-          gap: 8px;
-          font-size: 0.75rem;
+          gap: var(--space-2);
+          font-size: 0.8125rem;
           font-weight: 600;
           color: var(--text-secondary);
         }
 
         .legend-box {
-          width: 12px;
-          height: 12px;
+          width: 10px;
+          height: 10px;
           border-radius: 3px;
+          flex-shrink: 0;
         }
 
         .legend-box.supporting {
-          background: #EF4444;
+          background: var(--risk-high);
         }
 
         .legend-box.mitigating {
-          background: #10B981;
+          background: var(--risk-low);
         }
 
         .contributions-list {
           display: flex;
           flex-direction: column;
           gap: var(--space-3);
-          margin-bottom: var(--space-4);
+          margin-bottom: var(--space-5);
         }
 
         .contribution-row {
-          display: flex;
+          display: grid;
+          grid-template-columns: minmax(110px, 160px) 1fr auto;
           align-items: center;
-          gap: var(--space-3);
+          gap: var(--space-4);
+          padding: var(--space-2) 0;
+          border-bottom: 1px solid var(--surface-tint-strong);
         }
 
-        .token-label-col {
-          width: 180px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          flex-shrink: 0;
+        .contribution-row:last-child {
+          border-bottom: none;
         }
 
         .token-code {
           font-family: var(--font-mono);
-          background: #F1F5F9;
-          color: var(--dark-purple);
-          padding: 3px 8px;
-          border-radius: 4px;
-          font-size: 0.8125rem;
+          color: var(--brand-navy);
+          font-size: 0.875rem;
           font-weight: 600;
-          max-width: 120px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
+          word-break: break-word;
         }
 
-        .token-score {
-          font-size: 0.75rem;
-          font-weight: 700;
-          color: var(--text-secondary);
-        }
-
-        .bar-track-col {
-          flex: 1;
-          height: 24px;
-          background: #F1F5F9;
-          border-radius: var(--radius-sm);
+        .bar-track {
+          width: 100%;
+          height: 8px;
+          background: var(--surface-tint-strong);
+          border-radius: var(--radius-full);
           overflow: hidden;
-          position: relative;
         }
 
         .bar-fill {
           height: 100%;
-          display: flex;
-          align-items: center;
-          padding: 0 8px;
-          border-radius: var(--radius-sm);
-          transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+          border-radius: var(--radius-full);
+          transition: width 0.35s ease;
         }
 
         .bar-fill.bar-scam {
-          background: linear-gradient(90deg, #F87171 0%, #EF4444 100%);
-          color: var(--white);
+          background: var(--risk-high);
         }
 
         .bar-fill.bar-normal {
-          background: linear-gradient(90deg, #34D399 0%, #10B981 100%);
-          color: var(--white);
+          background: var(--risk-low);
         }
 
-        .bar-tag {
-          font-size: 0.6875rem;
+        .score-meta {
+          display: flex;
+          align-items: center;
+          gap: var(--space-3);
+          justify-content: flex-end;
+        }
+
+        .token-score {
+          font-family: var(--font-mono);
+          font-size: 0.8125rem;
           font-weight: 700;
-          letter-spacing: 0.02em;
+          min-width: 48px;
+          text-align: right;
+        }
+
+        .score-scam {
+          color: var(--risk-high);
+        }
+
+        .score-normal {
+          color: var(--risk-low);
+        }
+
+        .direction-label {
+          font-size: var(--font-xs);
+          font-weight: 700;
+          padding: 3px 8px;
+          border-radius: var(--radius-sm);
           white-space: nowrap;
         }
 
+        .dir-scam {
+          background: var(--risk-high-bg);
+          color: var(--risk-high);
+        }
+
+        .dir-normal {
+          background: var(--risk-low-bg);
+          color: var(--risk-low);
+        }
+
         .lime-educational-callout {
-          display: flex;
-          align-items: flex-start;
-          gap: var(--space-3);
-          background: var(--lavender-bg);
-          border: 1px solid var(--border-lavender);
+          background: var(--surface-tint);
+          border: 1px solid var(--border-subtle);
           border-radius: var(--radius-md);
           padding: var(--space-3) var(--space-4);
         }
 
-        .callout-icon {
-          color: var(--primary-purple);
-          margin-top: 2px;
-          flex-shrink: 0;
-        }
-
         .callout-text {
           font-size: 0.8125rem;
-          color: var(--text-primary);
-          line-height: 1.5;
+          color: var(--text-secondary);
+          line-height: 1.55;
           margin: 0;
+        }
+
+        .callout-text strong {
+          color: var(--brand-navy);
         }
 
         .lime-unavailable-box {
           display: flex;
           align-items: flex-start;
           gap: var(--space-3);
-          background: #FFFBEB;
-          border: 1px solid #FDE68A;
+          background: var(--risk-med-bg);
+          border: 1px solid var(--risk-med-border);
           border-radius: var(--radius-md);
           padding: var(--space-4);
+          color: var(--risk-med);
         }
 
         .unavailable-icon {
-          color: #D97706;
           flex-shrink: 0;
+          margin-top: 2px;
         }
 
         .unavailable-title {
-          font-size: 0.9375rem;
+          font-size: var(--font-sm);
           font-weight: 700;
-          color: #92400E;
-          margin-bottom: 2px;
+          color: var(--risk-med);
+          margin-bottom: 4px;
         }
 
         .unavailable-desc {
           font-size: 0.8125rem;
-          color: #B45309;
+          color: #78350F;
           margin: 0;
+          line-height: 1.5;
+        }
+
+        @media (max-width: 720px) {
+          .contribution-row {
+            grid-template-columns: 1fr;
+            gap: var(--space-2);
+            padding: var(--space-3) 0;
+          }
+
+          .score-meta {
+            justify-content: space-between;
+          }
+
+          .token-score {
+            text-align: left;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .lime-panel-card {
+            padding: var(--space-4);
+          }
+
+          .lime-legend-bar {
+            flex-direction: column;
+            gap: var(--space-2);
+          }
         }
       `}</style>
-    </div>
+    </section>
   );
 };

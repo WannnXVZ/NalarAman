@@ -13,6 +13,10 @@ export const AnalyzeButton: React.FC<AnalyzeButtonProps> = ({
 }) => {
   return (
     <div className="analyze-button-container">
+      <span className="shortcut-hint">
+        Pintasan: <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+      </span>
+
       <button
         type="button"
         id="btn-analyze"
@@ -22,99 +26,104 @@ export const AnalyzeButton: React.FC<AnalyzeButtonProps> = ({
       >
         {isLoading ? (
           <>
-            <span className="spinner-icon"></span>
-            <span>Menganalisis Pola & XAI...</span>
+            <span className="spinner-icon" aria-hidden="true" />
+            <span>Menganalisis Pesan...</span>
           </>
         ) : (
-          <>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              <path d="M11 8v6M8 11h6" />
-            </svg>
-            <span>Periksa Pesan Sekarang</span>
-          </>
+          <span>Periksa Pesan Sekarang</span>
         )}
       </button>
-
-      <span className="shortcut-hint">
-        Tekan <kbd>Ctrl</kbd> + <kbd>Enter</kbd> untuk menganalisis langsung
-      </span>
 
       <style>{`
         .analyze-button-container {
           display: flex;
-          flex-direction: column;
           align-items: center;
-          gap: var(--space-2);
-          margin-bottom: var(--space-8);
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: var(--space-3);
+          padding-top: var(--space-2);
+        }
+
+        .shortcut-hint {
+          font-size: var(--font-xs);
+          color: var(--text-muted);
+          font-weight: 500;
+        }
+
+        .shortcut-hint kbd {
+          background: var(--surface-tint);
+          border: 1px solid var(--border-subtle);
+          border-radius: 4px;
+          padding: 2px 6px;
+          font-size: 0.7rem;
+          font-family: var(--font-mono);
+          color: var(--brand-navy);
         }
 
         .btn-analyze-primary {
-          width: 100%;
-          max-width: 380px;
+          min-height: 46px;
+          min-width: 210px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: var(--space-2);
-          background: linear-gradient(135deg, var(--primary-purple) 0%, var(--accent-purple) 100%);
+          background: var(--brand-cobalt);
           color: var(--white);
           font-weight: 700;
-          font-size: 1.05rem;
-          padding: 14px 28px;
-          border-radius: var(--radius-lg);
-          box-shadow: 0 4px 16px rgba(109, 40, 217, 0.35);
-          transition: all var(--transition-normal);
-          position: relative;
-          overflow: hidden;
+          font-size: var(--font-sm);
+          padding: 11px 22px;
+          border-radius: var(--radius-md);
+          border: 1px solid var(--brand-cobalt);
+          transition: background-color var(--transition-fast), border-color var(--transition-fast);
         }
 
         .btn-analyze-primary:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(109, 40, 217, 0.45);
-          filter: brightness(1.06);
+          background: var(--brand-cobalt-hover);
+          border-color: var(--brand-cobalt-hover);
         }
 
         .btn-analyze-primary:active:not(:disabled) {
-          transform: translateY(0);
+          background: var(--brand-cobalt-active);
+          border-color: var(--brand-cobalt-active);
         }
 
         .btn-analyze-primary:disabled {
-          background: #CBD5E1;
-          color: #94A3B8;
-          box-shadow: none;
+          background: #DCECF2;
+          color: var(--text-secondary);
+          border-color: var(--border-subtle);
           cursor: not-allowed;
-          opacity: 0.65;
         }
 
         .btn-analyze-primary.is-loading {
-          opacity: 0.9;
+          background: var(--brand-cobalt);
+          color: var(--white);
+          border-color: var(--brand-cobalt);
           cursor: wait;
         }
 
         .spinner-icon {
-          width: 18px;
-          height: 18px;
-          border: 2.5px solid rgba(255, 255, 255, 0.3);
+          width: 16px;
+          height: 16px;
+          border: 2.5px solid rgba(255, 255, 255, 0.35);
           border-top-color: var(--white);
           border-radius: 50%;
           animation: spin 0.8s linear infinite;
         }
 
-        .shortcut-hint {
-          font-size: 0.75rem;
-          color: var(--text-secondary);
-        }
+        @media (max-width: 640px) {
+          .analyze-button-container {
+            flex-direction: column;
+            align-items: stretch;
+          }
 
-        .shortcut-hint kbd {
-          background: var(--white);
-          border: 1px solid var(--border-neutral);
-          border-radius: 4px;
-          padding: 1px 5px;
-          font-size: 0.7rem;
-          font-family: var(--font-mono);
-          color: var(--dark-purple);
-          box-shadow: 0 1px 0 rgba(0,0,0,0.1);
+          .shortcut-hint {
+            display: none;
+          }
+
+          .btn-analyze-primary {
+            width: 100%;
+            min-width: 0;
+          }
         }
       `}</style>
     </div>

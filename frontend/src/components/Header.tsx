@@ -6,70 +6,95 @@ interface HeaderProps {
   isCheckingHealth: boolean;
 }
 
-export const Header: React.FC<HeaderProps> = ({ backendOnline, onRefreshHealth, isCheckingHealth }) => {
+export const Header: React.FC<HeaderProps> = ({
+  backendOnline,
+  onRefreshHealth,
+  isCheckingHealth,
+}) => {
+  const statusState = isCheckingHealth
+    ? 'checking'
+    : backendOnline === true
+    ? 'online'
+    : backendOnline === false
+    ? 'offline'
+    : 'checking';
+
+  const statusText = isCheckingHealth
+    ? 'Memeriksa koneksi...'
+    : backendOnline === true
+    ? 'API Backend Aktif'
+    : backendOnline === false
+    ? 'API Backend Offline'
+    : 'Memeriksa koneksi...';
+
   return (
-    <header className="hero-header">
+    <header className="site-header">
       <div className="container">
-        <div className="header-nav">
+        <div className="top-bar">
           <div className="brand-logo">
-            <div className="logo-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="logo-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
             </div>
             <div className="brand-text">
               <span className="brand-name">NalarAman</span>
-              <span className="brand-badge">XAI Research MVP</span>
+              <span className="brand-tag">Prototipe Riset XAI</span>
             </div>
           </div>
 
-          <div className="header-status">
-            <button
-              onClick={onRefreshHealth}
-              disabled={isCheckingHealth}
-              className={`status-pill ${backendOnline === true ? 'online' : backendOnline === false ? 'offline' : 'checking'}`}
-              title="Klik untuk memeriksa ulang status koneksi backend FastAPI"
-            >
-              <span className="status-dot"></span>
-              <span className="status-label">
-                {isCheckingHealth
-                  ? 'Memeriksa...'
-                  : backendOnline === true
-                  ? 'Backend API Aktif'
-                  : backendOnline === false
-                  ? 'Backend Terputus (Mode Demo)'
-                  : 'Memeriksa Backend'}
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onRefreshHealth}
+            disabled={isCheckingHealth}
+            className={`status-pill ${statusState}`}
+            aria-label={`Status koneksi server: ${statusText}. Klik untuk periksa ulang.`}
+          >
+            <span className="status-dot" aria-hidden="true" />
+            <span className="status-label">{statusText}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" className={isCheckingHealth ? 'spin-icon' : ''}>
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+          </button>
         </div>
 
-        <div className="hero-content">
-          <h1 className="hero-title">
-            Kenali Risikonya, <span className="highlight-text">Pahami Alasannya.</span>
-          </h1>
-          <p className="hero-description">
-            Platform deteksi penipuan digital berbahasa Indonesia berbasis <strong>Explainable AI (LIME)</strong>.
-            Bukan sekadar label aman atau bahaya, kami membuka transparansi faktor pemicu di balik setiap keputusan.
-          </p>
+        <div className="hero-grid">
+          <div className="hero-main">
+            <p className="hero-kicker">Ruang Pemeriksaan Pesan Digital · Explainable AI</p>
+            <h1 className="hero-title">
+              Kenali Risikonya,
+              <br />
+              Pahami Alasannya.
+            </h1>
+            <p className="hero-description">
+              Periksa pesan teks atau tangkapan layar berbahasa Indonesia untuk mengenali indikasi penipuan, pola manipulasi psikologis, dan kata pemicu prediksi melalui LIME.
+            </p>
+          </div>
+
+          <aside className="hero-note" aria-label="Catatan peran sistem">
+            <p className="hero-note-title">Keputusan tetap di tangan Anda.</p>
+            <p className="hero-note-body">
+              NalarAman adalah alat bantu analisis. Selalu verifikasi informasi sensitif melalui kanal resmi sebelum mengambil tindakan.
+            </p>
+          </aside>
         </div>
       </div>
 
       <style>{`
-        .hero-header {
-          background: linear-gradient(145deg, var(--dark-purple) 0%, #3B0764 50%, var(--primary-purple) 100%);
-          color: var(--white);
-          padding: var(--space-6) 0 var(--space-10);
-          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-          position: relative;
+        .site-header {
+          padding: var(--space-5) 0 var(--space-8);
         }
 
-        .header-nav {
+        .top-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding-bottom: var(--space-6);
+          flex-wrap: wrap;
+          gap: var(--space-3);
+          padding-bottom: var(--space-8);
         }
 
         .brand-logo {
@@ -78,111 +103,156 @@ export const Header: React.FC<HeaderProps> = ({ backendOnline, onRefreshHealth, 
           gap: var(--space-3);
         }
 
-        .logo-icon {
-          width: 42px;
-          height: 42px;
+        .logo-mark {
+          width: 38px;
+          height: 38px;
           border-radius: var(--radius-md);
-          background: rgba(255, 255, 255, 0.15);
-          backdrop-filter: blur(8px);
+          background: var(--brand-navy);
+          color: var(--white);
           display: flex;
           align-items: center;
           justify-content: center;
-          color: var(--white);
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          flex-shrink: 0;
         }
 
         .brand-text {
           display: flex;
-          align-items: center;
-          gap: var(--space-2);
+          flex-direction: column;
+          gap: 1px;
         }
 
         .brand-name {
           font-family: var(--font-heading);
           font-weight: 800;
-          font-size: 1.45rem;
+          font-size: 1.15rem;
           letter-spacing: -0.02em;
-          color: var(--white);
+          color: var(--brand-navy);
+          line-height: 1.15;
         }
 
-        .brand-badge {
-          background: rgba(221, 214, 254, 0.2);
-          border: 1px solid rgba(221, 214, 254, 0.35);
-          color: #DDD6FE;
-          font-size: 0.6875rem;
-          font-weight: 700;
-          padding: 2px 8px;
-          border-radius: var(--radius-full);
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+        .brand-tag {
+          font-size: var(--font-xs);
+          font-weight: 600;
+          color: var(--text-muted);
         }
 
         .status-pill {
           display: inline-flex;
           align-items: center;
           gap: var(--space-2);
-          padding: 6px 14px;
+          min-height: 44px;
+          padding: 8px 16px;
           border-radius: var(--radius-full);
           font-size: 0.8125rem;
           font-weight: 600;
-          background: rgba(0, 0, 0, 0.25);
-          backdrop-filter: blur(8px);
-          color: var(--white);
-          border: 1px solid rgba(255, 255, 255, 0.15);
-          transition: all var(--transition-fast);
+          background: var(--white);
+          color: var(--text-primary);
+          border: 1px solid var(--border-card);
+          box-shadow: var(--shadow-card);
+          transition: background-color var(--transition-fast), border-color var(--transition-fast);
         }
 
         .status-pill:hover:not(:disabled) {
-          background: rgba(0, 0, 0, 0.4);
-          transform: translateY(-1px);
+          background: var(--surface-tint);
+          border-color: var(--brand-cobalt);
+        }
+
+        .status-pill:active:not(:disabled) {
+          background: var(--surface-tint-strong);
         }
 
         .status-dot {
           width: 8px;
           height: 8px;
           border-radius: 50%;
+          flex-shrink: 0;
         }
 
         .status-pill.online .status-dot {
-          background: #4ADE80;
-          box-shadow: 0 0 8px #4ADE80;
+          background: var(--risk-low);
         }
 
         .status-pill.offline .status-dot {
-          background: #F87171;
-          box-shadow: 0 0 8px #F87171;
+          background: var(--risk-high);
         }
 
         .status-pill.checking .status-dot {
-          background: #FBBF24;
+          background: var(--risk-med);
+        }
+
+        .spin-icon {
           animation: spin 1s linear infinite;
         }
 
-        .hero-content {
-          max-width: 780px;
-          margin-top: var(--space-4);
+        .hero-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: var(--space-6);
+          align-items: end;
+        }
+
+        @media (min-width: 860px) {
+          .hero-grid {
+            grid-template-columns: 1.6fr 1fr;
+            gap: var(--space-10);
+          }
+        }
+
+        .hero-kicker {
+          font-size: 0.8125rem;
+          font-weight: 700;
+          color: var(--text-link);
+          margin-bottom: var(--space-2);
         }
 
         .hero-title {
-          font-size: clamp(2rem, 4vw, 2.75rem);
+          font-size: clamp(1.85rem, 4.2vw, 2.75rem);
           font-weight: 800;
-          color: var(--white);
-          line-height: 1.2;
-          margin-bottom: var(--space-3);
-        }
-
-        .highlight-text {
-          background: linear-gradient(90deg, #DDD6FE 0%, #C4B5FD 50%, #FFFFFF 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
+          color: var(--brand-navy);
+          line-height: 1.14;
+          margin-bottom: var(--space-4);
         }
 
         .hero-description {
-          font-size: 1.05rem;
-          color: rgba(255, 255, 255, 0.88);
-          line-height: 1.6;
-          margin-bottom: 0;
+          font-size: clamp(0.9375rem, 1.8vw, 1.025rem);
+          color: var(--text-secondary);
+          line-height: 1.65;
+          max-width: 600px;
+          margin: 0;
+        }
+
+        .hero-note {
+          border-left: 2.5px solid var(--brand-cyan);
+          padding: var(--space-1) 0 var(--space-1) var(--space-4);
+        }
+
+        .hero-note-title {
+          font-size: var(--font-sm);
+          font-weight: 700;
+          color: var(--brand-navy);
+          margin-bottom: 4px;
+        }
+
+        .hero-note-body {
+          font-size: 0.8125rem;
+          color: var(--text-secondary);
+          line-height: 1.55;
+          margin: 0;
+        }
+
+        @media (max-width: 640px) {
+          .site-header {
+            padding: var(--space-4) 0 var(--space-6);
+          }
+
+          .top-bar {
+            padding-bottom: var(--space-5);
+          }
+
+          .status-pill {
+            font-size: 0.75rem;
+            padding: 8px 12px;
+          }
         }
       `}</style>
     </header>

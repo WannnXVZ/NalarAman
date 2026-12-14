@@ -205,7 +205,7 @@ class OcrService:
         word_count = len(clean_extracted.split())
 
         warnings = [
-            "Hasil OCR dapat tidak akurat. Periksa dan perbaiki teks sebelum melanjutkan analisis (PRD Bab 24.2).",
+            "Hasil OCR dapat tidak akurat. Periksa dan perbaiki teks sebelum melanjutkan analisis.",
             "Pastikan nomor telepon pribadi atau data sensitif yang tidak relevan dihapus sebelum dianalisis."
         ]
 

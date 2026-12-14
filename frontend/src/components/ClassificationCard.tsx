@@ -14,50 +14,21 @@ export const ClassificationCard: React.FC<ClassificationCardProps> = ({ classifi
       case 'Scam':
         return {
           title: 'Terindikasi Penipuan (Scam)',
-          badgeClass: 'badge-scam',
-          color: 'var(--class-scam)',
-          bgColor: 'var(--class-scam-bg)',
-          borderColor: 'var(--risk-high-border)',
-          description: 'Pesan memiliki indikasi kuat manipulasi bermotif penipuan digital, pencurian identitas, atau kerugian finansial.',
-          icon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-              <line x1="12" y1="9" x2="12" y2="13" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-          ),
+          description: 'Pesan menunjukkan pola yang konsisten dengan indikasi penipuan digital, pencurian data, atau kerugian finansial.',
+          accentBar: '#FCA5A5',
         };
       case 'Promosi':
         return {
           title: 'Pesan Promosi / Pemasaran',
-          badgeClass: 'badge-promo',
-          color: 'var(--class-promo)',
-          bgColor: 'var(--class-promo-bg)',
-          borderColor: '#BFDBFE',
-          description: 'Pesan memuat penawaran komersial atau promosi bisnis resmi tanpa indikasi kejahatan siber eksplisit.',
-          icon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-          ),
+          description: 'Pesan memuat penawaran komersial atau promosi bisnis tanpa indikasi eksplisit permintaan kredensial sensitif.',
+          accentBar: '#90E0EF',
         };
       case 'Normal':
       default:
         return {
           title: 'Komunikasi Wajar (Normal)',
-          badgeClass: 'badge-normal',
-          color: 'var(--class-normal)',
-          bgColor: 'var(--class-normal-bg)',
-          borderColor: 'var(--risk-low-border)',
           description: 'Pesan diklasifikasikan sebagai percakapan biasa dan tidak menunjukkan pola manipulatif yang mencurigakan.',
-          icon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
-          ),
+          accentBar: '#86EFAC',
         };
     }
   };
@@ -65,31 +36,32 @@ export const ClassificationCard: React.FC<ClassificationCardProps> = ({ classifi
   const config = getLabelConfig();
 
   return (
-    <div className="classification-card glass-card">
-      <div className="card-top">
-        <div className="class-icon-wrapper" style={{ color: config.color, background: config.bgColor, borderColor: config.borderColor }}>
-          {config.icon}
-        </div>
-        <div className="class-meta">
-          <span className="card-label-caption">Hasil Klasifikasi Model</span>
-          <h3 className="class-label-title" style={{ color: config.color }}>{config.title}</h3>
-        </div>
+    <article className="classification-banner" aria-labelledby="classification-title">
+      <div className="banner-main">
+        <span className="banner-kicker">Klasifikasi Model</span>
+        <h3 id="classification-title" className="banner-title">
+          {config.title}
+        </h3>
+        <p className="banner-description">{config.description}</p>
       </div>
 
-      <p className="class-description">{config.description}</p>
-
       {confidence > 0 && (
-        <div className="confidence-meter-box">
-          <div className="meter-label-row">
-            <span className="meter-title">Skor Keyakinan Model (Confidence)</span>
-            <span className="meter-percentage" style={{ color: config.color }}>{confidencePercent}%</span>
-          </div>
-          <div className="meter-track">
+        <div className="banner-score-col">
+          <span className="banner-percentage">{confidencePercent}%</span>
+          <span className="banner-score-label">Skor keyakinan model</span>
+          <div
+            className="banner-meter-track"
+            role="progressbar"
+            aria-valuenow={confidencePercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Skor keyakinan model ${confidencePercent} persen`}
+          >
             <div
-              className="meter-fill"
+              className="banner-meter-fill"
               style={{
                 width: `${confidencePercent}%`,
-                background: config.color,
+                background: config.accentBar,
               }}
             />
           </div>
@@ -97,92 +69,103 @@ export const ClassificationCard: React.FC<ClassificationCardProps> = ({ classifi
       )}
 
       <style>{`
-        .classification-card {
-          padding: var(--space-5);
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-        }
-
-        .card-top {
-          display: flex;
+        .classification-banner {
+          background: var(--brand-navy);
+          color: var(--white);
+          border-radius: var(--radius-xl);
+          padding: var(--space-6);
+          margin-bottom: var(--space-5);
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: var(--space-5);
           align-items: center;
-          gap: var(--space-3);
-          margin-bottom: var(--space-3);
+          box-shadow: var(--shadow-workspace);
         }
 
-        .class-icon-wrapper {
-          width: 48px;
-          height: 48px;
-          border-radius: var(--radius-lg);
-          border: 1px solid;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
+        @media (min-width: 760px) {
+          .classification-banner {
+            grid-template-columns: 1fr 220px;
+            gap: var(--space-8);
+          }
         }
 
-        .class-meta {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .card-label-caption {
-          font-size: 0.75rem;
-          font-weight: 600;
-          color: var(--text-secondary);
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-        }
-
-        .class-label-title {
-          font-size: 1.25rem;
-          font-weight: 800;
-          letter-spacing: -0.01em;
-        }
-
-        .class-description {
-          font-size: 0.875rem;
-          color: var(--text-secondary);
-          line-height: 1.55;
-          margin-bottom: var(--space-4);
-        }
-
-        .confidence-meter-box {
-          background: #F8FAFC;
-          border: 1px solid var(--border-neutral);
-          border-radius: var(--radius-md);
-          padding: var(--space-3) var(--space-4);
-        }
-
-        .meter-label-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 0.8125rem;
-          font-weight: 600;
+        .banner-kicker {
+          display: inline-block;
+          font-size: var(--font-xs);
+          font-weight: 700;
+          color: var(--brand-sky);
           margin-bottom: 6px;
         }
 
-        .meter-title {
-          color: var(--text-secondary);
+        .banner-title {
+          font-size: clamp(1.3rem, 2.6vw, 1.65rem);
+          font-weight: 800;
+          color: var(--white);
+          margin-bottom: var(--space-2);
         }
 
-        .meter-track {
+        .banner-description {
+          font-size: var(--font-sm);
+          color: var(--brand-ice);
+          line-height: 1.6;
+          margin: 0;
+          max-width: 620px;
+        }
+
+        .banner-score-col {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding-top: var(--space-4);
+          border-top: 1px solid rgba(144, 224, 239, 0.28);
+        }
+
+        @media (min-width: 760px) {
+          .banner-score-col {
+            align-items: flex-end;
+            text-align: right;
+            padding-top: 0;
+            padding-left: var(--space-6);
+            border-top: none;
+            border-left: 1px solid rgba(144, 224, 239, 0.28);
+          }
+        }
+
+        .banner-percentage {
+          font-family: var(--font-mono);
+          font-size: clamp(1.9rem, 3.5vw, 2.35rem);
+          font-weight: 800;
+          color: var(--white);
+          line-height: 1.05;
+        }
+
+        .banner-score-label {
+          font-size: var(--font-xs);
+          font-weight: 600;
+          color: var(--brand-sky);
+          margin-bottom: 6px;
+        }
+
+        .banner-meter-track {
           width: 100%;
-          height: 8px;
-          background: #E2E8F0;
+          height: 6px;
+          background: rgba(255, 255, 255, 0.2);
           border-radius: var(--radius-full);
           overflow: hidden;
         }
 
-        .meter-fill {
+        .banner-meter-fill {
           height: 100%;
           border-radius: var(--radius-full);
-          transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: width 0.35s ease;
+        }
+
+        @media (max-width: 640px) {
+          .classification-banner {
+            padding: var(--space-5) var(--space-4);
+          }
         }
       `}</style>
-    </div>
+    </article>
   );
 };

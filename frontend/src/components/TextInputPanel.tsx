@@ -20,13 +20,15 @@ export const TextInputPanel: React.FC<TextInputPanelProps> = ({
   disabled = false,
 }) => {
   const isOverLimit = charCount > MAX_TEXT_LENGTH;
+  const errorId = 'message-input-error';
+  const hintId = 'message-input-hint';
 
   const handlePaste = async () => {
     try {
       const clipText = await navigator.clipboard.readText();
       if (clipText) onChange(clipText);
     } catch {
-      // Clipboard access denied, user can still paste manually
+      // Clipboard access denied; user can paste manually via Ctrl+V
     }
   };
 
@@ -35,61 +37,62 @@ export const TextInputPanel: React.FC<TextInputPanelProps> = ({
   };
 
   return (
-    <div className="text-input-panel glass-card">
-      <div className="panel-header">
-        <div className="panel-title-wrap">
-          <label htmlFor="message-input" className="panel-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-            Teks Pesan Digital yang Dicurigai
-          </label>
-          <span className="panel-subtitle">WhatsApp, SMS, Email, DM Media Sosial, atau Bukti Chat Transaksi</span>
-        </div>
+    <div className="text-input-panel">
+      <div className="field-label-row">
+        <label htmlFor="message-input" className="field-label">
+          Pesan yang diterima
+        </label>
+        <span id={hintId} className="field-source-hint">
+          WhatsApp, SMS, email, DM
+        </span>
+      </div>
 
-        <div className="panel-actions">
+      <textarea
+        id="message-input"
+        value={text}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        aria-invalid={Boolean(validationError || isOverLimit)}
+        aria-describedby={validationError ? `${hintId} ${errorId}` : hintId}
+        placeholder="Tempel isi pesan di sini. Hindari menghapus bagian yang terasa mencurigakan agar konteks tetap utuh..."
+        rows={6}
+        className={`input-textarea ${validationError ? 'has-error' : ''} ${isOverLimit ? 'over-limit' : ''}`}
+      />
+
+      <div className="textarea-meta-row">
+        <div className="textarea-actions">
           <button
             type="button"
-            className="action-link-btn"
+            className="text-action-btn"
             onClick={handlePaste}
             disabled={disabled}
-            title="Tempel teks dari clipboard"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-            </svg>
             Tempel
           </button>
           {text && (
             <button
               type="button"
-              className="action-link-btn clear"
+              className="text-action-btn clear"
               onClick={handleClear}
               disabled={disabled}
-              title="Kosongkan kolom input"
             >
               Hapus
             </button>
           )}
         </div>
-      </div>
 
-      <div className="textarea-wrapper">
-        <textarea
-          id="message-input"
-          value={text}
-          onChange={(e) => onChange(e.target.value)}
-          disabled={disabled}
-          placeholder="Tempel atau ketikkan isi pesan mencurigakan di sini... Contoh: 'Selamat Anda mendapatkan hadiah uang tunai... Klik tautan berikut...'"
-          rows={6}
-          className={`input-textarea ${validationError ? 'has-error' : ''} ${isOverLimit ? 'over-limit' : ''}`}
-        />
+        <div className={`counter-text ${isOverLimit ? 'limit-exceeded' : ''}`} aria-live="polite">
+          <span>{wordCount} kata</span>
+          <span aria-hidden="true"> / </span>
+          <span>
+            {charCount} dari {MAX_TEXT_LENGTH} karakter
+          </span>
+        </div>
       </div>
 
       {validationError && (
-        <div className="inline-validation-error">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+        <div id={errorId} className="inline-validation-error" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -98,210 +101,219 @@ export const TextInputPanel: React.FC<TextInputPanelProps> = ({
         </div>
       )}
 
-      <div className="panel-footer">
-        <div className="presets-wrapper">
-          <span className="presets-label">Gunakan Contoh:</span>
-          <div className="preset-buttons">
-            {SAMPLE_PRESETS.map((sample, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="preset-btn"
-                onClick={() => onChange(sample.text)}
-                disabled={disabled}
-                title={sample.text}
-              >
-                {sample.title}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={`counter-badge ${isOverLimit ? 'limit-exceeded' : ''}`}>
-          <span>{wordCount} kata</span>
-          <span className="counter-sep">•</span>
-          <span>
-            {charCount}/{MAX_TEXT_LENGTH} karakter
-          </span>
+      <div className="presets-section">
+        <span className="presets-label">Contoh kasus uji:</span>
+        <div className="preset-grid">
+          {SAMPLE_PRESETS.map((sample, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className="preset-btn"
+              onClick={() => onChange(sample.text)}
+              disabled={disabled}
+            >
+              <span className="preset-index" aria-hidden="true">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <span className="preset-title">{sample.title}</span>
+            </button>
+          ))}
         </div>
       </div>
 
       <style>{`
         .text-input-panel {
-          padding: var(--space-5);
-          margin-bottom: var(--space-6);
+          margin-bottom: var(--space-5);
         }
 
-        .panel-header {
+        .field-label-row {
           display: flex;
-          align-items: flex-start;
+          align-items: baseline;
           justify-content: space-between;
-          gap: var(--space-3);
-          margin-bottom: var(--space-3);
-        }
-
-        .panel-title-wrap {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-        }
-
-        .panel-title {
-          display: flex;
-          align-items: center;
+          flex-wrap: wrap;
           gap: var(--space-2);
-          font-family: var(--font-heading);
+          margin-bottom: var(--space-2);
+        }
+
+        .field-label {
+          font-size: var(--font-sm);
           font-weight: 700;
-          font-size: 1.05rem;
-          color: var(--dark-purple);
+          color: var(--brand-navy);
         }
 
-        .panel-subtitle {
-          font-size: 0.8125rem;
-          color: var(--text-secondary);
-        }
-
-        .panel-actions {
-          display: flex;
-          gap: var(--space-2);
-        }
-
-        .action-link-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          background: var(--lavender-surface);
-          color: var(--primary-purple);
-          border: 1px solid var(--border-lavender);
-          padding: 4px 10px;
-          border-radius: var(--radius-sm);
-          font-size: 0.75rem;
-          font-weight: 600;
-          transition: all var(--transition-fast);
-        }
-
-        .action-link-btn:hover:not(:disabled) {
-          background: #DDD6FE;
-          color: var(--primary-purple-hover);
-        }
-
-        .action-link-btn.clear:hover:not(:disabled) {
-          background: #FEE2E2;
-          color: #B91C1C;
-          border-color: #FCA5A5;
-        }
-
-        .textarea-wrapper {
-          position: relative;
+        .field-source-hint {
+          font-size: var(--font-xs);
+          color: var(--text-muted);
+          font-weight: 500;
         }
 
         .input-textarea {
           width: 100%;
-          border: 1.5px solid var(--border-neutral);
+          border: 1.5px solid var(--border-input);
           border-radius: var(--radius-md);
           padding: var(--space-4);
           font-size: 0.95rem;
           line-height: 1.6;
           color: var(--text-primary);
-          background: #FAFAFF;
+          background: #FAFEFF;
           resize: vertical;
-          min-height: 140px;
-          transition: all var(--transition-fast);
+          min-height: 144px;
+          transition: border-color var(--transition-fast), background-color var(--transition-fast);
+        }
+
+        .input-textarea::placeholder {
+          color: var(--text-muted);
         }
 
         .input-textarea:focus {
-          outline: none;
-          border-color: var(--accent-purple);
+          border-color: var(--brand-cobalt);
           background: var(--white);
-          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
         }
 
-        .input-textarea.has-error {
-          border-color: #EF4444;
+        .input-textarea.has-error,
+        .input-textarea.over-limit {
+          border-color: var(--risk-high);
           background: #FEF2F2;
         }
 
-        .input-textarea.over-limit {
-          border-color: #DC2626;
+        .textarea-meta-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: var(--space-2);
+          margin-top: var(--space-2);
+        }
+
+        .textarea-actions {
+          display: flex;
+          align-items: center;
+          gap: var(--space-2);
+        }
+
+        .text-action-btn {
+          min-height: 44px;
+          padding: 8px 12px;
+          background: transparent;
+          color: var(--text-link);
+          font-size: 0.8125rem;
+          font-weight: 700;
+          border-radius: var(--radius-sm);
+          border: 1px solid transparent;
+          transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .text-action-btn:hover:not(:disabled) {
+          background: var(--surface-tint);
+          border-color: var(--border-subtle);
+          color: var(--brand-navy);
+        }
+
+        .text-action-btn:active:not(:disabled) {
+          background: var(--surface-tint-strong);
+        }
+
+        .text-action-btn.clear {
+          color: var(--text-secondary);
+        }
+
+        .text-action-btn.clear:hover:not(:disabled) {
+          background: var(--risk-high-bg);
+          color: var(--risk-high);
+          border-color: var(--risk-high-border);
+        }
+
+        .counter-text {
+          font-family: var(--font-mono);
+          font-size: var(--font-xs);
+          font-weight: 600;
+          color: var(--text-muted);
+        }
+
+        .counter-text.limit-exceeded {
+          color: var(--risk-high);
         }
 
         .inline-validation-error {
           display: flex;
           align-items: center;
           gap: var(--space-2);
-          color: #DC2626;
+          color: var(--risk-high);
           font-size: 0.8125rem;
-          font-weight: 500;
+          font-weight: 600;
           margin-top: var(--space-2);
         }
 
-        .panel-footer {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: var(--space-3);
+        .presets-section {
           margin-top: var(--space-4);
-          padding-top: var(--space-3);
-          border-top: 1px solid var(--border-neutral);
-        }
-
-        .presets-wrapper {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: var(--space-2);
+          padding-top: var(--space-4);
+          border-top: 1px solid var(--surface-tint-strong);
         }
 
         .presets-label {
-          font-size: 0.8125rem;
-          font-weight: 600;
-          color: var(--text-secondary);
+          display: block;
+          font-size: var(--font-xs);
+          font-weight: 700;
+          color: var(--text-muted);
+          margin-bottom: var(--space-2);
         }
 
-        .preset-buttons {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
+        .preset-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: var(--space-2);
+        }
+
+        @media (min-width: 560px) {
+          .preset-grid {
+            grid-template-columns: 1fr 1fr;
+          }
         }
 
         .preset-btn {
-          background: var(--lavender-bg);
-          border: 1px solid var(--border-lavender);
-          color: var(--dark-purple);
-          padding: 4px 10px;
-          border-radius: var(--radius-full);
-          font-size: 0.75rem;
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+          gap: var(--space-2);
+          text-align: left;
+          background: var(--white);
+          border: 1px solid var(--border-input);
+          color: var(--text-primary);
+          padding: 8px 12px;
+          border-radius: var(--radius-md);
+          font-size: 0.8125rem;
           font-weight: 600;
-          transition: all var(--transition-fast);
+          transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
         }
 
         .preset-btn:hover:not(:disabled) {
-          background: var(--primary-purple);
-          color: var(--white);
-          border-color: var(--primary-purple);
-          transform: translateY(-1px);
+          background: var(--surface-tint);
+          border-color: var(--brand-cobalt);
+          color: var(--brand-navy);
         }
 
-        .counter-badge {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          font-size: 0.75rem;
-          font-weight: 600;
-          color: var(--text-secondary);
-          background: var(--lavender-surface);
-          padding: 4px 10px;
-          border-radius: var(--radius-full);
+        .preset-btn:active:not(:disabled) {
+          background: var(--surface-tint-strong);
         }
 
-        .counter-badge.limit-exceeded {
-          color: #DC2626;
-          background: #FEE2E2;
+        .preset-index {
+          font-family: var(--font-mono);
+          font-size: var(--font-xs);
+          font-weight: 700;
+          color: var(--text-link);
+          flex-shrink: 0;
         }
 
-        .counter-sep {
-          opacity: 0.5;
+        .preset-title {
+          line-height: 1.3;
+        }
+
+        @media (max-width: 640px) {
+          .input-textarea {
+            font-size: 1rem;
+            padding: var(--space-3);
+            min-height: 128px;
+          }
         }
       `}</style>
     </div>

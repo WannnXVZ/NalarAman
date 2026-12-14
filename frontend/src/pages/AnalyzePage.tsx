@@ -9,7 +9,6 @@ import { RiskAssessmentBadge } from '../components/RiskAssessmentBadge';
 import { PatternIndicatorList } from '../components/PatternIndicatorList';
 import { LimeExplanationPanel } from '../components/LimeExplanationPanel';
 import { LimitationNotice } from '../components/LimitationNotice';
-import { StateDemoToolbar, type DemoScenario } from '../components/StateDemoToolbar';
 import { ImageUploadZone } from '../components/ImageUploadZone';
 import { OcrTextEditor } from '../components/OcrTextEditor';
 import { Footer } from '../components/Footer';
@@ -25,37 +24,28 @@ import {
   checkBackendHealth,
   analyzeText,
   uploadAndExtractImage,
-  getMockResponseForScenario,
   ApiException,
-  SAMPLE_PRESETS,
 } from '../api/analyzeApi';
 
 export const AnalyzePage: React.FC = () => {
-  // Input Mode: 'text' | 'screenshot' (PRD Bab 12.2 & 24)
   const [inputMode, setInputMode] = useState<'text' | 'screenshot'>('text');
 
-  // Text Input State
   const [inputText, setInputText] = useState<string>('');
   const [validationError, setValidationError] = useState<string | undefined>();
   const [charCount, setCharCount] = useState<number>(0);
   const [wordCount, setWordCount] = useState<number>(0);
 
-  // OCR Screenshot State
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [isExtractingOcr, setIsExtractingOcr] = useState<boolean>(false);
   const [ocrData, setOcrData] = useState<OcrResponse | null>(null);
 
-  // Analysis State
   const [uiState, setUiState] = useState<UIState>('initial');
-  const [activeScenario, setActiveScenario] = useState<DemoScenario>(null);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeResponse | null>(null);
   const [currentError, setCurrentError] = useState<ApiError | Error | null>(null);
 
-  // Health / Connection State
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [isCheckingHealth, setIsCheckingHealth] = useState<boolean>(false);
 
-  // Sync Input Stats & Clear Inline Error upon typing
   const handleTextChange = (val: string) => {
     setInputText(val);
     const { charCount: chars, wordCount: words } = validateInputText(val);
@@ -64,16 +54,13 @@ export const AnalyzePage: React.FC = () => {
     if (validationError) {
       setValidationError(undefined);
     }
-    // Auto-clear stale analysis result when typing fresh input
     if (analysisResult !== null || uiState !== 'initial') {
       setAnalysisResult(null);
       setUiState('initial');
-      setActiveScenario(null);
       setCurrentError(null);
     }
   };
 
-  // Check Backend Connectivity
   const verifyBackend = useCallback(async () => {
     setIsCheckingHealth(true);
     try {
@@ -90,8 +77,7 @@ export const AnalyzePage: React.FC = () => {
     verifyBackend();
   }, [verifyBackend]);
 
-  // Execute Analysis with Given Text
-  const executeAnalysis = async (textToAnalyze: string) => {
+  const executeAnalysis = useCallback(async (textToAnalyze: string) => {
     const validation = validateInputText(textToAnalyze);
     if (!validation.isValid) {
       setValidationError(validation.errorMessage);
@@ -103,55 +89,34 @@ export const AnalyzePage: React.FC = () => {
     setUiState('loading');
     setCurrentError(null);
 
-    if (backendOnline) {
-      try {
-        const result = await analyzeText(textToAnalyze);
-        setAnalysisResult(result);
-        setUiState('success');
-        const labelLower = result.classification.label.toLowerCase();
-        setActiveScenario(labelLower === 'scam' ? 'scam' : labelLower === 'promosi' ? 'promo' : 'normal');
-      } catch (err) {
-        setActiveScenario(null);
-        if (err instanceof ApiException) {
-          if (err.errorCode === 'MODEL_UNAVAILABLE') {
-            setUiState('model_unavailable');
-          } else {
-            setUiState('error');
-          }
-          setCurrentError({
-            request_status: 'error',
-            error_code: err.errorCode,
-            message: err.message,
-            detail: err.detail,
-          });
-        } else {
-          setUiState('error');
-          setCurrentError(err as Error);
+    try {
+      const result = await analyzeText(textToAnalyze);
+      setAnalysisResult(result);
+      setUiState(result.explanation.available ? 'success' : 'lime_unavailable');
+      setBackendOnline(true);
+    } catch (err) {
+      if (err instanceof ApiException) {
+        if (err.errorCode === 'NETWORK_ERROR') {
+          setBackendOnline(false);
         }
+        setUiState(err.errorCode === 'MODEL_UNAVAILABLE' ? 'model_unavailable' : 'error');
+        setCurrentError({
+          request_status: 'error',
+          error_code: err.errorCode,
+          message: err.message,
+          detail: err.detail,
+        });
+      } else {
+        setUiState('error');
+        setCurrentError(err as Error);
       }
-    } else {
-      // Backend offline fallback
-      setTimeout(() => {
-        const lower = textToAnalyze.toLowerCase();
-        let scenario: 'scam' | 'promo' | 'normal' = 'normal';
-        if (lower.includes('undian') || lower.includes('klaim') || lower.includes('apk') || lower.includes('.xyz') || lower.includes('segera')) {
-          scenario = 'scam';
-        } else if (lower.includes('diskon') || lower.includes('promo') || lower.includes('cashback') || lower.includes('sale')) {
-          scenario = 'promo';
-        }
-        const mockRes = getMockResponseForScenario(scenario);
-        setAnalysisResult(mockRes);
-        setUiState('success');
-        setActiveScenario(scenario);
-      }, 750);
     }
-  };
+  }, []);
 
-  const handleAnalyze = () => {
+  const handleAnalyze = useCallback(() => {
     executeAnalysis(inputText);
-  };
+  }, [executeAnalysis, inputText]);
 
-  // Reset analysis results, input text, and OCR data when switching mode tabs (PRD Bab 12.2)
   const handleSwitchTab = (newMode: 'text' | 'screenshot') => {
     if (newMode !== inputMode) {
       setInputMode(newMode);
@@ -163,12 +128,10 @@ export const AnalyzePage: React.FC = () => {
       setOcrData(null);
       setAnalysisResult(null);
       setUiState('initial');
-      setActiveScenario(null);
       setCurrentError(null);
     }
   };
 
-  // Reset analysis results and input state when a new image is selected
   const handleImageSelected = (file: File) => {
     setSelectedImage(file);
     setInputText('');
@@ -177,18 +140,15 @@ export const AnalyzePage: React.FC = () => {
     setValidationError(undefined);
     setAnalysisResult(null);
     setUiState('initial');
-    setActiveScenario(null);
     setCurrentError(null);
     setOcrData(null);
   };
 
-  // OCR Handlers
   const handleExtractOcr = async (file: File) => {
     setIsExtractingOcr(true);
     setCurrentError(null);
     setAnalysisResult(null);
     setUiState('initial');
-    setActiveScenario(null);
 
     try {
       const response = await uploadAndExtractImage(file);
@@ -197,15 +157,19 @@ export const AnalyzePage: React.FC = () => {
       const validation = validateInputText(response.ocr_result.extracted_text);
       setCharCount(validation.charCount);
       setWordCount(validation.wordCount);
+      setBackendOnline(true);
     } catch (err) {
       if (err instanceof ApiException) {
+        if (err.errorCode === 'NETWORK_ERROR') {
+          setBackendOnline(false);
+        }
         setCurrentError({
           request_status: 'error',
           error_code: err.errorCode,
           message: err.message,
           detail: err.detail,
         });
-        setUiState('ocr_failed');
+        setUiState(err.errorCode === 'OCR_FAILED' ? 'ocr_failed' : 'error');
       } else {
         setCurrentError(err as Error);
         setUiState('error');
@@ -231,213 +195,185 @@ export const AnalyzePage: React.FC = () => {
     setWordCount(0);
     setAnalysisResult(null);
     setUiState('initial');
-    setActiveScenario(null);
     setCurrentError(null);
   };
 
-  // Keyboard shortcut Ctrl + Enter
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        if (inputMode === 'text') {
-          e.preventDefault();
-          handleAnalyze();
-        }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inputMode === 'text') {
+        e.preventDefault();
+        handleAnalyze();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [inputMode, inputText]);
+  }, [inputMode, handleAnalyze]);
 
-  // State Switcher for Demo & Evaluation (PRD Chapter 12.3)
-  const handleSelectDemoState = (
-    state: UIState,
-    scenario?: 'scam' | 'promo' | 'normal' | 'lime_fail'
-  ) => {
-    setUiState(state);
-    setActiveScenario(scenario || null);
-    setCurrentError(null);
-
-    switch (state) {
-      case 'initial':
-        setInputText('');
-        setAnalysisResult(null);
-        setValidationError(undefined);
-        setOcrData(null);
-        setSelectedImage(null);
-        break;
-      case 'invalid':
-        setInputText('');
-        setValidationError('Pesan belum dimasukkan. Silakan ketik atau tempelkan teks pesan.');
-        setAnalysisResult(null);
-        break;
-      case 'loading':
-        setAnalysisResult(null);
-        break;
-      case 'success':
-        if (scenario) {
-          const sample =
-            scenario === 'scam'
-              ? SAMPLE_PRESETS[0].text
-              : scenario === 'promo'
-              ? SAMPLE_PRESETS[2].text
-              : SAMPLE_PRESETS[3].text;
-          setInputText(sample);
-          const validation = validateInputText(sample);
-          setCharCount(validation.charCount);
-          setWordCount(validation.wordCount);
-          setAnalysisResult(getMockResponseForScenario(scenario));
-        }
-        break;
-      case 'lime_unavailable':
-        setInputText(SAMPLE_PRESETS[1].text);
-        setAnalysisResult(getMockResponseForScenario('lime_fail'));
-        break;
-      case 'model_unavailable':
-        setCurrentError({
-          request_status: 'error',
-          error_code: 'MODEL_UNAVAILABLE',
-          message: 'Model klasifikasi IndoBERT belum dimuat pada backend server (HTTP 503).',
-        });
-        setAnalysisResult(null);
-        break;
-      case 'error':
-        setCurrentError({
-          request_status: 'error',
-          error_code: 'NETWORK_ERROR',
-          message: 'Koneksi ke server backend terputus atau timeout (HTTP 500).',
-        });
-        setAnalysisResult(null);
-        break;
-      case 'ocr_failed':
-        setCurrentError({
-          request_status: 'error',
-          error_code: 'OCR_FAILED',
-          message: 'OCR tidak menemukan teks yang dapat dibaca pada gambar. Silakan gunakan input manual.',
-        });
-        setAnalysisResult(null);
-        break;
-      default:
-        break;
-    }
-  };
+  const hasResults = (uiState === 'success' || uiState === 'lime_unavailable') && analysisResult !== null;
 
   return (
     <div className="analyze-page-root">
+      <a href="#main-content" className="skip-link">
+        Langsung ke area pemeriksaan
+      </a>
+
       <Header
         backendOnline={backendOnline}
         onRefreshHealth={verifyBackend}
         isCheckingHealth={isCheckingHealth}
       />
 
-      <main className="container main-content-wrap">
-        {/* Interactive Evaluation Toolbar (PRD Verification) */}
-        <StateDemoToolbar
-          currentState={uiState}
-          activeScenario={activeScenario}
-          onSelectState={handleSelectDemoState}
-          isBackendConnected={backendOnline}
-        />
+      <main id="main-content" className="container main-content-wrap">
+        {/* Asymmetric Two-Column Primary Workspace */}
+        <section className="workspace-grid" aria-label="Area Input Pemeriksaan Pesan">
+          <div className="workspace-card surface-card">
+            <div className="workspace-card-head">
+              <h2 className="workspace-heading">Mulai pemeriksaan</h2>
+              <span className="workspace-tag">Sumber Pesan</span>
+            </div>
 
-        {/* Input Mode Selector Tabs (PRD Bab 12.2) */}
-        <div className="mode-tabs-container">
-          <button
-            type="button"
-            className={`mode-tab-btn ${inputMode === 'text' ? 'active' : ''}`}
-            onClick={() => handleSwitchTab('text')}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-            </svg>
-            Mode Teks Manual
-          </button>
-          <button
-            type="button"
-            className={`mode-tab-btn ${inputMode === 'screenshot' ? 'active' : ''}`}
-            onClick={() => handleSwitchTab('screenshot')}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-            Mode Screenshot (OCR)
-            <span className="mode-badge-pill">Fase 5</span>
-          </button>
-        </div>
+            <div className="mode-tabs-bar" role="tablist" aria-label="Pilih metode masukan pesan">
+              <button
+                type="button"
+                role="tab"
+                id="tab-text"
+                aria-selected={inputMode === 'text'}
+                aria-controls="panel-text"
+                className={`mode-tab-btn ${inputMode === 'text' ? 'active' : ''}`}
+                onClick={() => handleSwitchTab('text')}
+              >
+                Teks Manual
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-screenshot"
+                aria-selected={inputMode === 'screenshot'}
+                aria-controls="panel-screenshot"
+                className={`mode-tab-btn ${inputMode === 'screenshot' ? 'active' : ''}`}
+                onClick={() => handleSwitchTab('screenshot')}
+              >
+                Unggah Screenshot (OCR)
+              </button>
+            </div>
 
-        {/* Mode Teks Manual */}
-        {inputMode === 'text' && (
-          <section aria-labelledby="message-input">
-            <TextInputPanel
-              text={inputText}
-              onChange={handleTextChange}
-              charCount={charCount}
-              wordCount={wordCount}
-              validationError={validationError}
-              disabled={uiState === 'loading'}
-            />
+            <div className="workspace-body">
+              {inputMode === 'text' && (
+                <div id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+                  <TextInputPanel
+                    text={inputText}
+                    onChange={handleTextChange}
+                    charCount={charCount}
+                    wordCount={wordCount}
+                    validationError={validationError}
+                    disabled={uiState === 'loading'}
+                  />
 
-            <AnalyzeButton
-              onClick={handleAnalyze}
-              isLoading={uiState === 'loading'}
-              disabled={charCount === 0 || charCount > 2000}
-            />
-          </section>
-        )}
+                  <AnalyzeButton
+                    onClick={handleAnalyze}
+                    isLoading={uiState === 'loading'}
+                    disabled={charCount === 0 || charCount > 2000}
+                  />
+                </div>
+              )}
 
-        {/* Mode Screenshot (OCR) */}
-        {inputMode === 'screenshot' && (
-          <section aria-labelledby="screenshot-ocr">
-            {!ocrData ? (
-              <ImageUploadZone
-                selectedFile={selectedImage}
-                onImageSelected={handleImageSelected}
-                onExtract={handleExtractOcr}
-                isExtracting={isExtractingOcr}
-                onClear={handleClearOcr}
-              />
-            ) : (
-              <OcrTextEditor
-                ocrResult={ocrData.ocr_result}
-                warnings={ocrData.warnings}
-                onConfirmAndAnalyze={handleConfirmOcrAndAnalyze}
-                onReupload={handleClearOcr}
-                isAnalyzing={uiState === 'loading'}
-              />
-            )}
-          </section>
-        )}
+              {inputMode === 'screenshot' && (
+                <div id="panel-screenshot" role="tabpanel" aria-labelledby="tab-screenshot">
+                  {!ocrData ? (
+                    <ImageUploadZone
+                      selectedFile={selectedImage}
+                      onImageSelected={handleImageSelected}
+                      onExtract={handleExtractOcr}
+                      isExtracting={isExtractingOcr}
+                      onClear={handleClearOcr}
+                    />
+                  ) : (
+                    <OcrTextEditor
+                      ocrResult={ocrData.ocr_result}
+                      warnings={ocrData.warnings}
+                      onConfirmAndAnalyze={handleConfirmOcrAndAnalyze}
+                      onReupload={handleClearOcr}
+                      isAnalyzing={uiState === 'loading'}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
 
-        {/* Loading State Animation */}
+          <aside className="companion-card surface-card" aria-labelledby="companion-heading">
+            <p className="companion-kicker">Cakupan Analisis</p>
+            <h2 id="companion-heading" className="companion-title">
+              Dari pesan masuk menjadi pemahaman risiko.
+            </h2>
+            <p className="companion-intro">
+              Setiap pesan melewati tiga lapis pemeriksaan agar hasilnya dapat Anda nilai secara transparan:
+            </p>
+
+            <dl className="scope-list">
+              <div className="scope-item">
+                <dt>Klasifikasi IndoBERT</dt>
+                <dd>Membedakan pesan penipuan (Scam), promosi komersial, atau komunikasi normal beserta skor keyakinannya.</dd>
+              </div>
+              <div className="scope-item">
+                <dt>Indikator Social Engineering</dt>
+                <dd>Mendeteksi sinyal tekanan waktu, iming-iming hadiah, tautan mencurigakan, atau permintaan kredensial.</dd>
+              </div>
+              <div className="scope-item">
+                <dt>Transparansi Bobot Kata (LIME)</dt>
+                <dd>Menampilkan kata spesifik yang mendorong atau menurunkan skor penipuan pada prediksi model.</dd>
+              </div>
+            </dl>
+
+            <div className="companion-privacy-box">
+              Teks dan gambar diproses sementara di memori untuk keperluan analisis dan tidak disimpan secara permanen di server.
+            </div>
+          </aside>
+        </section>
+
+        {/* Loading State */}
         {uiState === 'loading' && <LoadingIndicator />}
 
-        {/* Error Banners */}
+        {/* Error Banner */}
         {(uiState === 'error' || uiState === 'model_unavailable' || uiState === 'ocr_failed') && (
           <ErrorBanner
             error={currentError}
             onRetry={inputMode === 'text' ? handleAnalyze : () => selectedImage && handleExtractOcr(selectedImage)}
-            onUseDemoMode={() => handleSelectDemoState('success', 'scam')}
           />
         )}
 
-        {/* Results Area */}
-        {(uiState === 'success' || uiState === 'lime_unavailable') && analysisResult && (
-          <section className="results-section animate-fade-in" aria-label="Hasil Analisis Pesan">
-            <div className="results-grid-top">
-              <ClassificationCard classification={analysisResult.classification} />
-              <RiskAssessmentBadge assessment={analysisResult.risk_assessment} />
+        {/* Analysis Results: Deep Navy Verdict Banner -> Risk + Patterns -> LIME -> Limitation */}
+        {hasResults && analysisResult && (
+          <section className="results-section animate-fade-in" aria-labelledby="results-section-heading">
+            <div className="results-header">
+              <p className="results-kicker">Interpretasi Model</p>
+              <h2 id="results-section-heading" className="results-heading">
+                Hasil analisis pesan
+              </h2>
+              <p className="results-sub">
+                Ringkasan klasifikasi, penilaian risiko, pola manipulasi, dan kata pemicu prediksi.
+              </p>
             </div>
 
-            <PatternIndicatorList indicators={analysisResult.social_engineering_indicators} />
+            <ClassificationCard classification={analysisResult.classification} />
+
+            <div className="results-grid-mid">
+              <RiskAssessmentBadge assessment={analysisResult.risk_assessment} />
+              <PatternIndicatorList indicators={analysisResult.social_engineering_indicators} />
+            </div>
 
             <LimeExplanationPanel explanation={analysisResult.explanation} />
 
-            <LimitationNotice
-              warnings={analysisResult.warnings}
-              isMock={analysisResult.is_mock}
-            />
+            <LimitationNotice warnings={analysisResult.warnings} />
+          </section>
+        )}
+
+        {/* Initial Empty State Bar */}
+        {uiState === 'initial' && !hasResults && (
+          <section className="idle-guidance-bar surface-card" aria-label="Status awal pemeriksaan">
+            <p className="idle-guidance-text">
+              <strong>Belum ada pesan yang diperiksa.</strong> Tempel pesan pada kolom di atas atau pilih salah satu contoh kasus uji untuk memulai analisis.
+            </p>
           </section>
         )}
       </main>
@@ -446,97 +382,230 @@ export const AnalyzePage: React.FC = () => {
 
       <style>{`
         .analyze-page-root {
-          min-height: 100vh;
+          min-height: 100dvh;
           display: flex;
           flex-direction: column;
         }
 
         .main-content-wrap {
           flex: 1;
-          margin-top: -30px;
-          position: relative;
-          z-index: 10;
         }
 
-        .mode-tabs-container {
-          display: flex;
-          gap: var(--space-2);
-          margin-bottom: var(--space-5);
-          background: #FFFFFF;
-          padding: 6px;
-          border-radius: var(--radius-lg);
-          border: 1px solid var(--border-lavender);
-          box-shadow: var(--shadow-sm);
-        }
-
-        .mode-tab-btn {
-          flex: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: var(--space-2);
-          padding: 12px 20px;
-          border: 1px solid transparent;
-          background: transparent;
-          border-radius: var(--radius-md);
-          font-size: var(--font-sm);
-          font-weight: 600;
-          color: var(--text-secondary);
-          cursor: pointer;
-          transition: all var(--transition-fast);
-        }
-
-        .mode-tab-btn svg {
-          stroke: currentColor;
-          flex-shrink: 0;
-        }
-
-        .mode-tab-btn:hover:not(.active) {
-          color: var(--primary);
-          background: #FAF5FF;
-        }
-
-        .mode-tab-btn.active {
-          background: linear-gradient(135deg, var(--primary) 0%, var(--accent-purple) 100%) !important;
-          color: #FFFFFF !important;
-          box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28) !important;
-        }
-
-        .mode-tab-btn.active svg {
-          stroke: #FFFFFF !important;
-        }
-
-        .mode-badge-pill {
-          font-size: 0.7rem;
-          padding: 2px 8px;
-          border-radius: var(--radius-full);
-          font-weight: 600;
-        }
-
-        .mode-tab-btn.active .mode-badge-pill {
-          background: rgba(255, 255, 255, 0.25) !important;
-          color: #FFFFFF !important;
-        }
-
-        .mode-tab-btn:not(.active) .mode-badge-pill {
-          background: #EDE9FE;
-          color: var(--primary);
-        }
-
-        .results-section {
-          margin-top: var(--space-4);
-        }
-
-        .results-grid-top {
+        .workspace-grid {
           display: grid;
           grid-template-columns: 1fr;
           gap: var(--space-5);
           margin-bottom: var(--space-6);
+          align-items: start;
         }
 
-        @media (min-width: 768px) {
-          .results-grid-top {
+        @media (min-width: 960px) {
+          .workspace-grid {
+            grid-template-columns: 1.65fr 1fr;
+            gap: var(--space-6);
+          }
+        }
+
+        .workspace-card {
+          box-shadow: var(--shadow-workspace);
+          padding: var(--space-6);
+        }
+
+        .workspace-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: var(--space-2);
+          margin-bottom: var(--space-3);
+        }
+
+        .workspace-heading {
+          font-size: 1.15rem;
+          font-weight: 800;
+          color: var(--brand-navy);
+        }
+
+        .workspace-tag {
+          font-size: var(--font-xs);
+          font-weight: 700;
+          color: var(--text-link);
+          background: var(--surface-tint);
+          border: 1px solid var(--border-subtle);
+          padding: 4px 10px;
+          border-radius: var(--radius-sm);
+        }
+
+        .mode-tabs-bar {
+          display: flex;
+          gap: var(--space-2);
+          border-bottom: 1.5px solid var(--surface-tint-strong);
+          margin-bottom: var(--space-5);
+        }
+
+        .mode-tab-btn {
+          min-height: 44px;
+          padding: 10px 14px;
+          background: transparent;
+          color: var(--text-secondary);
+          font-size: var(--font-sm);
+          font-weight: 600;
+          border-bottom: 2.5px solid transparent;
+          margin-bottom: -1.5px;
+          transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+        }
+
+        .mode-tab-btn:hover:not(.active) {
+          color: var(--brand-navy);
+          background: var(--surface-tint);
+          border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        }
+
+        .mode-tab-btn.active {
+          color: var(--brand-navy);
+          border-bottom-color: var(--brand-cobalt);
+          font-weight: 700;
+        }
+
+        .companion-card {
+          padding: var(--space-6);
+        }
+
+        .companion-kicker {
+          font-size: var(--font-xs);
+          font-weight: 700;
+          color: var(--text-link);
+          margin-bottom: var(--space-1);
+        }
+
+        .companion-title {
+          font-size: 1.15rem;
+          font-weight: 800;
+          color: var(--brand-navy);
+          margin-bottom: var(--space-2);
+        }
+
+        .companion-intro {
+          font-size: 0.8125rem;
+          color: var(--text-secondary);
+          line-height: 1.55;
+          margin-bottom: var(--space-4);
+        }
+
+        .scope-list {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+          margin-bottom: var(--space-5);
+        }
+
+        .scope-item {
+          padding-top: var(--space-3);
+          border-top: 1px solid var(--surface-tint-strong);
+        }
+
+        .scope-item:first-child {
+          padding-top: 0;
+          border-top: none;
+        }
+
+        .scope-item dt {
+          font-size: var(--font-sm);
+          font-weight: 700;
+          color: var(--brand-navy);
+          margin-bottom: 2px;
+        }
+
+        .scope-item dd {
+          font-size: 0.8125rem;
+          color: var(--text-secondary);
+          line-height: 1.5;
+          margin: 0;
+        }
+
+        .companion-privacy-box {
+          background: var(--surface-tint);
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-md);
+          padding: var(--space-3) var(--space-4);
+          font-size: var(--font-xs);
+          color: var(--text-secondary);
+          line-height: 1.55;
+        }
+
+        .results-section {
+          margin-top: var(--space-8);
+          margin-bottom: var(--space-8);
+        }
+
+        .results-header {
+          margin-bottom: var(--space-5);
+        }
+
+        .results-kicker {
+          font-size: var(--font-xs);
+          font-weight: 700;
+          color: var(--text-link);
+          margin-bottom: 2px;
+        }
+
+        .results-heading {
+          font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+          font-weight: 800;
+          color: var(--brand-navy);
+          margin-bottom: 4px;
+        }
+
+        .results-sub {
+          font-size: var(--font-sm);
+          color: var(--text-secondary);
+          margin: 0;
+        }
+
+        .results-grid-mid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: var(--space-5);
+          margin-bottom: var(--space-5);
+        }
+
+        @media (min-width: 800px) {
+          .results-grid-mid {
             grid-template-columns: 1fr 1fr;
+          }
+        }
+
+        .idle-guidance-bar {
+          padding: var(--space-4) var(--space-5);
+          margin-bottom: var(--space-6);
+        }
+
+        .idle-guidance-text {
+          font-size: var(--font-sm);
+          color: var(--text-secondary);
+          margin: 0;
+          line-height: 1.55;
+        }
+
+        .idle-guidance-text strong {
+          color: var(--brand-navy);
+        }
+
+        @media (max-width: 640px) {
+          .workspace-card,
+          .companion-card {
+            padding: var(--space-4);
+          }
+
+          .mode-tabs-bar {
+            gap: 4px;
+          }
+
+          .mode-tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px 8px;
+            font-size: 0.8125rem;
           }
         }
       `}</style>

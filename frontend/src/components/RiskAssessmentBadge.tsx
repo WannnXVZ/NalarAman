@@ -13,33 +13,30 @@ export const RiskAssessmentBadge: React.FC<RiskAssessmentBadgeProps> = ({ assess
       case 'tinggi':
         return {
           chipLabel: '■ Risiko Tinggi',
-          chipClass: 'risk-high',
           badgeColor: 'var(--risk-high)',
           bgColor: 'var(--risk-high-bg)',
           borderColor: 'var(--risk-high-border)',
-          summary: 'Potensi penipuan atau ancaman manipulasi sangat kuat.',
-          actionTip: 'Waspada! Jangan buka tautan, jangan instal berkas apa pun, dan jangan berikan informasi pribadi seperti kode OTP/PIN.',
+          summary: 'Potensi penipuan atau ancaman manipulasi terdeteksi kuat.',
+          actionTip: 'Jangan buka tautan, jangan instal berkas apa pun, dan jangan bagikan kode OTP, PIN, atau data pribadi.',
         };
       case 'sedang':
         return {
           chipLabel: '▲ Risiko Sedang',
-          chipClass: 'risk-med',
           badgeColor: 'var(--risk-med)',
           bgColor: 'var(--risk-med-bg)',
           borderColor: 'var(--risk-med-border)',
-          summary: 'Pesan memuat indikasi manipulasi psikologis atau konteks yang mencurigakan.',
-          actionTip: 'Lakukan verifikasi silang langsung ke nomor resmi pihak terkait sebelum mengambil tindakan apa pun.',
+          summary: 'Pesan memuat indikasi manipulasi psikologis atau konteks yang patut dicurigai.',
+          actionTip: 'Lakukan verifikasi silang langsung melalui nomor atau kanal resmi pihak terkait sebelum bertindak.',
         };
       case 'rendah':
       default:
         return {
           chipLabel: '● Risiko Rendah',
-          chipClass: 'risk-low',
           badgeColor: 'var(--risk-low)',
           bgColor: 'var(--risk-low-bg)',
           borderColor: 'var(--risk-low-border)',
           summary: 'Tidak ditemukan indikasi manipulasi atau pola social engineering yang signifikan.',
-          actionTip: 'Pesan relatif aman, namun tetap waspada jika ada permintaan transfer mendadak di kemudian waktu.',
+          actionTip: 'Pesan relatif wajar, namun tetap waspada apabila pengirim meminta transfer dana atau data rahasia.',
         };
     }
   };
@@ -47,40 +44,39 @@ export const RiskAssessmentBadge: React.FC<RiskAssessmentBadgeProps> = ({ assess
   const details = getRiskDetails();
 
   return (
-    <div className="risk-card glass-card">
-      <div className="risk-header">
-        <div className="risk-title-wrap">
-          <span className="card-label-caption">Tingkat Risiko Pesan</span>
-          <h3 className="risk-headline">Penilaian Risiko</h3>
+    <article className="risk-card surface-card" aria-labelledby="risk-heading">
+      <div>
+        <div className="risk-header">
+          <div>
+            <span className="card-kicker">Penilaian Risiko</span>
+            <h3 id="risk-heading" className="risk-headline">
+              Tingkat risiko pesan
+            </h3>
+          </div>
+          <span
+            className="risk-chip-pill"
+            style={{
+              background: details.bgColor,
+              color: details.badgeColor,
+              borderColor: details.borderColor,
+            }}
+          >
+            {details.chipLabel}
+          </span>
         </div>
-        <div
-          className={`risk-chip-pill ${details.chipClass}`}
-          style={{
-            background: details.bgColor,
-            color: details.badgeColor,
-            borderColor: details.borderColor,
-          }}
-        >
-          {details.chipLabel}
-        </div>
+
+        <p className="risk-summary">{details.summary}</p>
       </div>
 
-      <p className="risk-summary">{details.summary}</p>
-
-      <div className="risk-basis-box">
-        <span className="basis-label">Dasar Penilaian Transparan:</span>
-        <p className="basis-text">{basis}</p>
-      </div>
-
-      <div className="risk-recommendation-box">
-        <div className="rec-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
+      <div className="risk-details-stack">
+        <div className="risk-sub-box">
+          <span className="sub-label">Dasar penilaian</span>
+          <p className="sub-text">{basis}</p>
         </div>
-        <div className="rec-content">
-          <span className="rec-title">Saran Tindakan:</span>
-          <p className="rec-text">{details.actionTip}</p>
+
+        <div className="risk-sub-box">
+          <span className="sub-label">Langkah yang disarankan</span>
+          <p className="sub-text">{details.actionTip}</p>
         </div>
       </div>
 
@@ -91,107 +87,83 @@ export const RiskAssessmentBadge: React.FC<RiskAssessmentBadgeProps> = ({ assess
           display: flex;
           flex-direction: column;
           justify-content: space-between;
+          gap: var(--space-4);
         }
 
         .risk-header {
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: space-between;
-          margin-bottom: var(--space-3);
+          flex-wrap: wrap;
+          gap: var(--space-2);
+          margin-bottom: var(--space-2);
         }
 
-        .card-label-caption {
-          font-size: 0.75rem;
-          font-weight: 600;
-          color: var(--text-secondary);
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
+        .card-kicker {
+          display: block;
+          font-size: var(--font-xs);
+          font-weight: 700;
+          color: var(--text-link);
+          margin-bottom: 2px;
         }
 
         .risk-headline {
-          font-size: 1.25rem;
+          font-size: 1.1rem;
           font-weight: 800;
-          color: var(--dark-purple);
+          color: var(--brand-navy);
         }
 
         .risk-chip-pill {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          padding: 6px 14px;
+          padding: 5px 12px;
           border-radius: var(--radius-full);
-          font-size: 0.875rem;
+          font-size: 0.8125rem;
           font-weight: 700;
           border: 1px solid;
-          letter-spacing: 0.01em;
         }
 
         .risk-summary {
-          font-size: 0.875rem;
+          font-size: 0.8125rem;
           color: var(--text-secondary);
-          margin-bottom: var(--space-3);
+          margin: 0;
+          line-height: 1.55;
+        }
+
+        .risk-details-stack {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+        }
+
+        .risk-sub-box {
+          background: var(--surface-tint);
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-md);
+          padding: var(--space-3) var(--space-4);
+        }
+
+        .sub-label {
+          font-size: 0.8125rem;
+          font-weight: 700;
+          color: var(--brand-navy);
+          display: block;
+          margin-bottom: 3px;
+        }
+
+        .sub-text {
+          font-size: 0.8125rem;
+          color: var(--text-secondary);
+          margin: 0;
           line-height: 1.5;
         }
 
-        .risk-basis-box {
-          background: var(--lavender-bg);
-          border: 1px solid var(--border-lavender);
-          border-radius: var(--radius-md);
-          padding: var(--space-3) var(--space-4);
-          margin-bottom: var(--space-3);
-        }
-
-        .basis-label {
-          font-size: 0.75rem;
-          font-weight: 700;
-          color: var(--dark-purple);
-          text-transform: uppercase;
-          letter-spacing: 0.03em;
-          display: block;
-          margin-bottom: 2px;
-        }
-
-        .basis-text {
-          font-size: 0.8125rem;
-          color: var(--text-primary);
-          margin: 0;
-          line-height: 1.45;
-        }
-
-        .risk-recommendation-box {
-          display: flex;
-          align-items: flex-start;
-          gap: var(--space-3);
-          background: #F8FAFC;
-          border: 1px solid var(--border-neutral);
-          border-radius: var(--radius-md);
-          padding: var(--space-3) var(--space-4);
-        }
-
-        .rec-icon {
-          color: var(--primary-purple);
-          margin-top: 2px;
-          flex-shrink: 0;
-        }
-
-        .rec-content {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .rec-title {
-          font-size: 0.75rem;
-          font-weight: 700;
-          color: var(--dark-purple);
-        }
-
-        .rec-text {
-          font-size: 0.8125rem;
-          color: var(--text-secondary);
-          margin: 0;
-          line-height: 1.45;
+        @media (max-width: 640px) {
+          .risk-card {
+            padding: var(--space-4);
+          }
         }
       `}</style>
-    </div>
+    </article>
   );
 };
